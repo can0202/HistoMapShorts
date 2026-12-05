@@ -10,6 +10,7 @@
   },
   "toolbar": {
     "newProject": "New",
+    "aiTopic": "AI Topic",
     "openHmproj": "Open .hmproj",
     "saveHmproj": "Save .hmproj",
     "loadSample": "Mongol Sample",
@@ -101,15 +102,49 @@
     "includeVoice": "Include voiceover",
     "includeSubtitles": "Include subtitles",
     "musicPath": "Background music (optional)",
-    "musicVolume": "Music volume"
+    "musicVolume": "Music volume",
+    "blockingTitle": "Unverified claims remaining",
+    "overrideBlocking": "Export anyway (acknowledge fact-check warning)",
+    "downloadSources": "Download sources.txt",
+    "suggestMeta": "Suggest title/hashtags"
   },
   "settings": {
     "title": "Settings",
+    "aiSection": "AI Script (Anthropic)",
+    "anthropicApiKey": "Anthropic API Key (OS Keychain)",
+    "anthropicModel": "Claude Model",
     "ttsProvider": "TTS Provider",
     "ttsEndpoint": "TTS Endpoint URL",
     "ttsVoice": "Default voice",
-    "ttsApiKey": "API key (session only for cloud)",
+    "ttsApiKey": "API key (OS Keychain for cloud)",
     "apiKeyPlaceholder": "Leave empty for free local server",
-    "ttsDisabled": "Disabled"
+    "ttsDisabled": "Disabled",
+    "copyDiagnostics": "Copy diagnostics info",
+    "diagnosticsCopied": "Copied!"
+  },
+  "ai": {
+    "topicTitle": "Generate Script from Topic (AI)",
+    "topicLabel": "Enter a historical or What-if topic",
+    "topicPlaceholder": "e.g. What if the Mongols never withdrew from Europe in 1241",
+    "generateBtn": "Generate script",
+    "generating": "Generating...",
+    "missingKeyGuide": "Anthropic API Key is missing. Open Settings to configure your key first."
+  },
+  "assistant": {
+    "tab": "Assistant",
+    "title": "AI Scene Assistant",
+    "placeholder": "e.g. Shorten this scene to 4 seconds with a more dramatic tone...",
+    "reviseBtn": "Suggest revision",
+    "diffTitle": "Proposed changes (Diff)",
+    "apply": "Apply",
+    "discard": "Discard"
+  },
+  "factcheck": {
+    "tab": "Sources",
+    "title": "Fact-Check Claims",
+    "disputedTitle": "Disputed area warnings",
+    "empty": "No structured claims recorded in this project.",
+    "verified": "Verified ✓",
+    "markVerified": "Mark as verified"
   }
 }

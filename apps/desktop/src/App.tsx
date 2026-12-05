@@ -8,6 +8,7 @@ import {
 import { DEFAULT_DISPUTED_AREAS } from '@histomap/data';
 import { ExportDialog } from './features/export/ExportDialog.js';
 import { PreviewStage } from './features/editor/PreviewStage.js';
+import { TopicDialog } from './features/projects/TopicDialog.js';
 import { SettingsDialog } from './features/settings/SettingsDialog.js';
 import { SceneListPanel } from './features/editor/SceneListPanel.js';
 import { ValidatorBanner } from './features/editor/ValidatorBanner.js';
@@ -20,6 +21,7 @@ import {
 import { TimelineBar } from './features/timeline/TimelineBar.js';
 import { getMessages } from './i18n/index.js';
 import { useEditorStore } from './store/editorStore.js';
+import { useSettingsStore } from './store/settingsStore.js';
 
 export function App() {
   const project = useEditorStore((s) => s.project);
@@ -41,6 +43,11 @@ export function App() {
   const [ioError, setIoError] = useState<string | null>(null);
   const [exportOpen, setExportOpen] = useState<boolean>(false);
   const [settingsOpen, setSettingsOpen] = useState<boolean>(false);
+  const [topicOpen, setTopicOpen] = useState<boolean>(false);
+
+  useEffect(() => {
+    void useSettingsStore.getState().loadSecretsFromKeychain();
+  }, []);
 
   const t = getMessages(lang);
   const issues = useMemo(() => validateProject(project, DEFAULT_DISPUTED_AREAS), [project]);
@@ -216,6 +223,17 @@ export function App() {
             className="rounded px-2.5 py-1 text-xs font-semibold bg-neutral-800 hover:bg-neutral-700 text-neutral-100"
           >
             {t.toolbar.newProject}
+          </button>
+
+          <button
+            type="button"
+            data-testid="ai-topic-btn"
+            onClick={() => {
+              setTopicOpen(true);
+            }}
+            className="rounded px-2.5 py-1 text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white"
+          >
+            {t.toolbar.aiTopic}
           </button>
 
           <input
@@ -396,6 +414,12 @@ export function App() {
         open={settingsOpen}
         onClose={() => {
           setSettingsOpen(false);
+        }}
+      />
+      <TopicDialog
+        open={topicOpen}
+        onClose={() => {
+          setTopicOpen(false);
         }}
       />
     </div>

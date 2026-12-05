@@ -1,3 +1,4 @@
+import { invoke } from '@tauri-apps/api/core';
 import { create } from 'zustand';
 
 export type TtsProviderId = 'vieneu' | 'piper' | 'none';
@@ -7,30 +8,43 @@ export interface SettingsState {
   ttsBaseUrl: string;
   ttsVoice: string;
   ttsApiKey: string;
+  anthropicApiKey: string;
+  anthropicModel: string;
   ffmpegPath: string;
-  setSettings: (patch: Partial<Omit<SettingsState, 'setSettings'>>) => void;
+  setSettings: (
+    patch: Partial<Omit<SettingsState, 'setSettings' | 'loadSecretsFromKeychain'>>,
+  ) => void;
+  loadSecretsFromKeychain: () => Promise<void>;
 }
 
 const SETTINGS_STORAGE_KEY = 'histomap.settings.v1';
 
-function loadInitialSettings(): Omit<SettingsState, 'setSettings'> {
-  const defaults: Omit<SettingsState, 'setSettings'> = {
-    ttsProvider: 'vieneu',
+function isTauri(): boolean {
+  return typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
+}
+
+function loadInitialSettings(): Omit<SettingsState, 'setSettings' | 'loadSecretsFromKeychain'> {
+  const defaults = {
+    ttsProvider: 'vieneu' as TtsProviderId,
     ttsBaseUrl: 'http://127.0.0.1:8000',
     ttsVoice: 'Binh',
     ttsApiKey: '',
+    anthropicApiKey: '',
+    anthropicModel: 'claude-sonnet-4-5',
     ffmpegPath: '',
   };
   if (typeof window === 'undefined') return defaults;
   try {
     const raw = window.localStorage.getItem(SETTINGS_STORAGE_KEY);
     if (!raw) return defaults;
-    const parsed = JSON.parse(raw) as Partial<Omit<SettingsState, 'setSettings'>>;
+    const parsed = JSON.parse(raw) as Partial<typeof defaults>;
     return {
       ttsProvider: parsed.ttsProvider ?? defaults.ttsProvider,
       ttsBaseUrl: parsed.ttsBaseUrl ?? defaults.ttsBaseUrl,
       ttsVoice: parsed.ttsVoice ?? defaults.ttsVoice,
-      ttsApiKey: '', // Never persist API keys in plain-text localStorage
+      ttsApiKey: '', // Never store API keys in plain-text localStorage
+      anthropicApiKey: '',
+      anthropicModel: parsed.anthropicModel ?? defaults.anthropicModel,
       ffmpegPath: parsed.ffmpegPath ?? defaults.ffmpegPath,
     };
   } catch {
@@ -40,8 +54,24 @@ function loadInitialSettings(): Omit<SettingsState, 'setSettings'> {
 
 export const useSettingsStore = create<SettingsState>((set, get) => ({
   ...loadInitialSettings(),
+
   setSettings: (patch) => {
     set(patch);
+    if (isTauri()) {
+      if (patch.anthropicApiKey !== undefined) {
+        void invoke('set_secret', {
+          key: 'anthropic_api_key',
+          value: patch.anthropicApiKey,
+        }).catch(() => undefined);
+      }
+      if (patch.ttsApiKey !== undefined) {
+        void invoke('set_secret', {
+          key: 'tts_api_key',
+          value: patch.ttsApiKey,
+        }).catch(() => undefined);
+      }
+    }
+
     if (typeof window === 'undefined') return;
     try {
       const next = { ...get(), ...patch };
@@ -51,11 +81,28 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
           ttsProvider: next.ttsProvider,
           ttsBaseUrl: next.ttsBaseUrl,
           ttsVoice: next.ttsVoice,
+          anthropicModel: next.anthropicModel,
           ffmpegPath: next.ffmpegPath,
         }),
       );
     } catch {
       // Ignore storage errors
+    }
+  },
+
+  loadSecretsFromKeychain: async () => {
+    if (!isTauri()) return;
+    try {
+      const [anthropicKey, ttsKey] = await Promise.all([
+        invoke<string | null>('get_secret', { key: 'anthropic_api_key' }),
+        invoke<string | null>('get_secret', { key: 'tts_api_key' }),
+      ]);
+      set({
+        anthropicApiKey: anthropicKey ?? '',
+        ttsApiKey: ttsKey ?? '',
+      });
+    } catch {
+      // Ignore keychain read errors
     }
   },
 }));

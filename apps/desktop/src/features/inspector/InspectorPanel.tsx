@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { SceneSchema, type Scene } from '@histomap/core';
 import { getMessages } from '../../i18n/index.js';
 import { useEditorStore } from '../../store/editorStore.js';
+import { AssistantPanel } from '../assistant/AssistantPanel.js';
+import { FactcheckPanel } from '../factcheck/FactcheckPanel.js';
 
 export function InspectorPanel() {
   const scenes = useEditorStore((s) => s.project.scenes);
@@ -11,6 +13,7 @@ export function InspectorPanel() {
   const replaceScene = useEditorStore((s) => s.replaceScene);
 
   const scene = scenes.find((s) => s.id === selectedSceneId) ?? scenes[0];
+  const [panelMode, setPanelMode] = useState<'inspector' | 'assistant' | 'factcheck'>('inspector');
   const [tab, setTab] = useState<'form' | 'json'>('form');
   const [rawJson, setRawJson] = useState<string>('');
   const [jsonError, setJsonError] = useState<string | null>(null);
@@ -45,41 +48,67 @@ export function InspectorPanel() {
       aria-label={t.inspector.title}
       className="flex flex-col border-l border-neutral-800 bg-neutral-900/60 h-full min-h-0"
     >
-      <div className="px-3 py-2 border-b border-neutral-800 flex items-center justify-between">
-        <h2 className="text-xs font-bold uppercase tracking-wider text-neutral-300">
-          {t.inspector.title}
-        </h2>
+      <div className="px-2 py-2 border-b border-neutral-800 flex items-center justify-between gap-1">
         <div className="flex rounded border border-neutral-700 overflow-hidden">
-          <button
-            type="button"
-            onClick={() => {
-              setTab('form');
-            }}
-            className={`px-2 py-0.5 text-[11px] font-semibold ${
-              tab === 'form'
-                ? 'bg-amber-500 text-neutral-950'
-                : 'bg-neutral-950 text-neutral-300 hover:bg-neutral-800'
-            }`}
-          >
-            {t.inspector.tabForm}
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setTab('json');
-            }}
-            className={`px-2 py-0.5 text-[11px] font-semibold ${
-              tab === 'json'
-                ? 'bg-amber-500 text-neutral-950'
-                : 'bg-neutral-950 text-neutral-300 hover:bg-neutral-800'
-            }`}
-          >
-            {t.inspector.tabJson}
-          </button>
+          {(['inspector', 'assistant', 'factcheck'] as const).map((mode) => (
+            <button
+              key={mode}
+              type="button"
+              onClick={() => {
+                setPanelMode(mode);
+              }}
+              className={`px-2 py-1 text-[11px] font-bold ${
+                panelMode === mode
+                  ? 'bg-amber-500 text-neutral-950'
+                  : 'bg-neutral-950 text-neutral-300 hover:bg-neutral-800'
+              }`}
+            >
+              {mode === 'inspector'
+                ? t.inspector.title
+                : mode === 'assistant'
+                  ? t.assistant.tab
+                  : t.factcheck.tab}
+            </button>
+          ))}
         </div>
+
+        {panelMode === 'inspector' && (
+          <div className="flex rounded border border-neutral-700 overflow-hidden">
+            <button
+              type="button"
+              onClick={() => {
+                setTab('form');
+              }}
+              className={`px-2 py-0.5 text-[11px] font-semibold ${
+                tab === 'form'
+                  ? 'bg-amber-500 text-neutral-950'
+                  : 'bg-neutral-950 text-neutral-300 hover:bg-neutral-800'
+              }`}
+            >
+              {t.inspector.tabForm}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setTab('json');
+              }}
+              className={`px-2 py-0.5 text-[11px] font-semibold ${
+                tab === 'json'
+                  ? 'bg-amber-500 text-neutral-950'
+                  : 'bg-neutral-950 text-neutral-300 hover:bg-neutral-800'
+              }`}
+            >
+              {t.inspector.tabJson}
+            </button>
+          </div>
+        )}
       </div>
 
-      {tab === 'json' ? (
+      {panelMode === 'assistant' ? (
+        <AssistantPanel />
+      ) : panelMode === 'factcheck' ? (
+        <FactcheckPanel />
+      ) : tab === 'json' ? (
         <div className="flex-1 flex flex-col p-3 gap-2 min-h-0">
           <textarea
             aria-label={t.inspector.tabJson}

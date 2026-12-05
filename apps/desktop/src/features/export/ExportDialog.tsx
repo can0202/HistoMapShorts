@@ -1,4 +1,11 @@
 import { useRef, useState } from 'react';
+import { validateProject } from '@histomap/core';
+import { DEFAULT_DISPUTED_AREAS } from '@histomap/data';
+import {
+  AnthropicScriptProvider,
+  generateSourcesTxt,
+  type MetaSuggestion,
+} from '@histomap/providers';
 import { getMessages } from '../../i18n/index.js';
 import { useEditorStore } from '../../store/editorStore.js';
 import { useSettingsStore } from '../../store/settingsStore.js';
@@ -25,6 +32,8 @@ export function ExportDialog({ open, onClose }: ExportDialogProps) {
   const ttsBaseUrl = useSettingsStore((s) => s.ttsBaseUrl);
   const ttsVoice = useSettingsStore((s) => s.ttsVoice);
   const ttsApiKey = useSettingsStore((s) => s.ttsApiKey);
+  const anthropicApiKey = useSettingsStore((s) => s.anthropicApiKey);
+  const anthropicModel = useSettingsStore((s) => s.anthropicModel);
   const defaultFfmpeg = useSettingsStore((s) => s.ffmpegPath);
 
   const [fps, setFps] = useState<30 | 60>(30);
@@ -35,6 +44,9 @@ export function ExportDialog({ open, onClose }: ExportDialogProps) {
   const [includeSubtitles, setIncludeSubtitles] = useState<boolean>(true);
   const [musicPath, setMusicPath] = useState<string>('');
   const [musicVolume, setMusicVolume] = useState<number>(0.2);
+  const [overrideBlocking, setOverrideBlocking] = useState<boolean>(false);
+  const [metaLoading, setMetaLoading] = useState<boolean>(false);
+  const [metaSuggestion, setMetaSuggestion] = useState<MetaSuggestion | null>(null);
 
   const [exporting, setExporting] = useState<boolean>(false);
   const [progress, setProgress] = useState<ExportProgress | null>(null);
@@ -44,6 +56,42 @@ export function ExportDialog({ open, onClose }: ExportDialogProps) {
   const abortRef = useRef<AbortController | null>(null);
 
   if (!open) return null;
+
+  const blockingIssues = validateProject(project, DEFAULT_DISPUTED_AREAS).filter(
+    (i) => i.blockingExport,
+  );
+  const exportBlocked = blockingIssues.length > 0 && !overrideBlocking;
+
+  const handleDownloadSources = () => {
+    const txt = generateSourcesTxt(project);
+    const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'sources.txt';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleSuggestMeta = async () => {
+    if (!anthropicApiKey.trim()) {
+      setError(t.ai.missingKeyGuide);
+      return;
+    }
+    setError(null);
+    setMetaLoading(true);
+    try {
+      const provider = new AnthropicScriptProvider({
+        apiKey: anthropicApiKey,
+        model: anthropicModel,
+      });
+      setMetaSuggestion(await provider.suggestMeta(project, { lang }));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setMetaLoading(false);
+    }
+  };
 
   const handleStart = async () => {
     setError(null);
@@ -270,6 +318,53 @@ export function ExportDialog({ open, onClose }: ExportDialogProps) {
           </div>
         )}
 
+        {blockingIssues.length > 0 && (
+          <div className="rounded border border-red-700/60 bg-red-950/50 p-2.5 text-red-200 space-y-1.5">
+            <div className="font-bold">
+              {t.export.blockingTitle} ({blockingIssues.length})
+            </div>
+            <label className="flex items-center gap-2 text-amber-200 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={overrideBlocking}
+                onChange={(e) => {
+                  setOverrideBlocking(e.target.checked);
+                }}
+                className="accent-red-500"
+              />
+              <span>{t.export.overrideBlocking}</span>
+            </label>
+          </div>
+        )}
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={handleDownloadSources}
+            className="rounded bg-neutral-800 px-2.5 py-1.5 font-semibold text-neutral-200 hover:bg-neutral-700"
+          >
+            {t.export.downloadSources}
+          </button>
+          <button
+            type="button"
+            disabled={metaLoading}
+            onClick={() => {
+              void handleSuggestMeta();
+            }}
+            className="rounded bg-neutral-800 px-2.5 py-1.5 font-semibold text-amber-300 hover:bg-neutral-700 disabled:opacity-40"
+          >
+            {metaLoading ? t.ai.generating : t.export.suggestMeta}
+          </button>
+        </div>
+
+        {metaSuggestion && (
+          <div className="rounded border border-neutral-700 bg-neutral-950 p-2.5 space-y-1">
+            <div className="font-bold text-neutral-100">{metaSuggestion.title}</div>
+            <div className="text-neutral-300">{metaSuggestion.description}</div>
+            <div className="text-sky-300">{metaSuggestion.hashtags.join(' ')}</div>
+          </div>
+        )}
+
         <div className="flex justify-end gap-2 pt-2">
           {exporting ? (
             <button
@@ -290,11 +385,12 @@ export function ExportDialog({ open, onClose }: ExportDialogProps) {
               </button>
               <button
                 type="button"
+                disabled={exportBlocked}
                 data-testid="start-export-btn"
                 onClick={() => {
                   void handleStart();
                 }}
-                className="rounded bg-amber-500 px-3 py-1.5 font-bold text-neutral-950 hover:bg-amber-400"
+                className="rounded bg-amber-500 px-3 py-1.5 font-bold text-neutral-950 hover:bg-amber-400 disabled:opacity-40"
               >
                 {t.export.start}
               </button>

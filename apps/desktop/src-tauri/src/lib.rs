@@ -1,4 +1,5 @@
 mod export;
+mod keychain;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -13,6 +14,9 @@ pub fn run() {
             export::cancel_video_export,
             export::save_cached_audio,
             export::mix_video_audio,
+            keychain::set_secret,
+            keychain::get_secret,
+            keychain::delete_secret,
         ])
         .run(tauri::generate_context!())
         .expect("error while running HistoMap Shorts");
