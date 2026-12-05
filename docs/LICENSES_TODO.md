@@ -21,3 +21,9 @@
 
 - **Natural Earth** (110m/50m basemap): Public Domain.
 - **Historical border packs:** Do NOT bundle any third-party historical border dataset until its license (`CC-BY`, `CC-BY-SA`, `ODbL`, etc.) and accuracy notes are reviewed and approved.
+
+## 5. M6 Pre-Release Sign-Off Checklist
+
+- [ ] Confirm FFmpeg distribution strategy (`libx264` GPL vs OS hardware encoder: Media Foundation / VideoToolbox / NVENC) before shipping public installers.
+- [ ] Include `SIL OFL 1.1` notice for `@fontsource/be-vietnam-pro` in installer About/Licenses screen.
+- [ ] Confirm no proprietary VieNeu v4 weights or third-party historical border packs are bundled in the installer.

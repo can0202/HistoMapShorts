@@ -1,7 +1,7 @@
 {
   "app": {
     "name": "HistoMap Shorts",
-    "milestone": "M2 · Trình soạn",
+    "milestone": "M6 · Hoàn thiện",
     "unsaved": "Chưa lưu",
     "saved": "Đã lưu",
     "autosaveFound": "Phát hiện bản tự lưu chưa lưu gần đây.",
@@ -10,6 +10,7 @@
   },
   "toolbar": {
     "newProject": "Dự án mới",
+    "welcome": "Mẫu",
     "aiTopic": "Tạo từ AI",
     "openHmproj": "Mở .hmproj",
     "saveHmproj": "Lưu .hmproj",
@@ -46,6 +47,7 @@
     "play": "Phát",
     "pause": "Tạm dừng",
     "safeArea": "Vùng an toàn",
+    "editRegions": "Vẽ vùng",
     "halfRes": "1/2 độ phân giải",
     "fps": "FPS",
     "shortcuts": "Phím tắt: Space (Phát/Dừng), ←/→ (1 khung), J/K/L"
@@ -67,6 +69,12 @@
     "mapStamp": "Tem đóng dấu",
     "mapBasemap": "Bản đồ nền",
     "mapProjection": "Phép chiếu",
+    "mapSkin": "Giao diện bản đồ",
+    "skins": {
+      "parchment": "Giấy cổ",
+      "dark": "Tối hiện đại",
+      "blueprint": "Bản vẽ xanh"
+    },
     "mapRegions": "Vùng tô màu",
     "revealMode": "Kiểu hiện",
     "revealFrom": "Hướng sweep",
@@ -146,5 +154,13 @@
     "empty": "Chưa có mốc sử liệu (Claim) nào trong dự án.",
     "verified": "Đã kiểm chứng ✓",
     "markVerified": "Đánh dấu đã kiểm chứng"
+  },
+  "welcome": {
+    "title": "Chào mừng đến với HistoMap Shorts",
+    "subtitle": "Chọn mẫu có sẵn hoặc bắt đầu dự án video bản đồ lịch sử mới.",
+    "aiDesc": "Sinh kịch bản & mốc sử liệu bằng Claude",
+    "blankDesc": "Bắt đầu với 1 cảnh bản đồ trống",
+    "openDesc": "Mở file dự án .hmproj từ máy",
+    "samplesTitle": "Dự án mẫu có sẵn"
   }
 }

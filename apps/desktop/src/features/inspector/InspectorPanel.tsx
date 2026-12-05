@@ -233,9 +233,29 @@ interface SubProps<K extends Scene['template']> {
 }
 
 function MapFields({ scene, updateScene, lang }: SubProps<'map'>) {
+  const mapSkin = useEditorStore((s) => s.project.style.mapSkin);
+  const mutateProject = useEditorStore((s) => s.mutateProject);
   const t = getMessages(lang);
   return (
     <div className="space-y-2.5 pt-3 border-t border-neutral-800">
+      <label className="block space-y-1">
+        <span className="text-neutral-300">{t.inspector.mapSkin}</span>
+        <select
+          value={mapSkin}
+          onChange={(e) => {
+            const skin = e.target.value as 'parchment' | 'dark' | 'blueprint';
+            mutateProject((draft) => {
+              draft.style.mapSkin = skin;
+            });
+          }}
+          className="w-full rounded bg-neutral-950 border border-neutral-700 px-2 py-1.5 text-neutral-100"
+        >
+          <option value="parchment">{t.inspector.skins.parchment}</option>
+          <option value="dark">{t.inspector.skins.dark}</option>
+          <option value="blueprint">{t.inspector.skins.blueprint}</option>
+        </select>
+      </label>
+
       <label className="block space-y-1">
         <span className="text-neutral-300">{t.inspector.mapHeader}</span>
         <input

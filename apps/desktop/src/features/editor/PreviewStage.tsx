@@ -10,6 +10,7 @@ import {
 import { renderFrame, type CanvasLike } from '@histomap/renderer';
 import { getMessages } from '../../i18n/index.js';
 import { useEditorStore } from '../../store/editorStore.js';
+import { MapPolygonOverlay } from './MapPolygonOverlay.js';
 
 declare global {
   interface Window {
@@ -35,8 +36,12 @@ export function PreviewStage() {
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [actualFps, setActualFps] = useState<number>(0);
+  const [editRegions, setEditRegions] = useState<boolean>(false);
   const totalDuration = getProjectDuration(project);
   const t = getMessages(lang);
+  const activeScene =
+    project.scenes.find((s) => currentTime >= s.start && currentTime < s.start + s.duration) ??
+    project.scenes[0];
 
   const canvasW = halfRes ? LOGICAL_W : EXPORT_W;
   const canvasH = halfRes ? LOGICAL_H : EXPORT_H;
@@ -120,6 +125,22 @@ export function PreviewStage() {
           {canvasW}×{canvasH} · {t.preview.fps}: {isPlaying ? actualFps : project.format.fps}
         </span>
         <div className="flex items-center gap-1.5">
+          {activeScene?.template === 'map' && (
+            <button
+              type="button"
+              onClick={() => {
+                setPlaying(false);
+                setEditRegions((v) => !v);
+              }}
+              className={`rounded px-2 py-1 text-xs font-semibold border transition-colors ${
+                editRegions
+                  ? 'bg-sky-500/20 text-sky-300 border-sky-500'
+                  : 'bg-neutral-900 text-neutral-300 border-neutral-700 hover:bg-neutral-800'
+              }`}
+            >
+              {t.preview.editRegions}
+            </button>
+          )}
           <button
             type="button"
             onClick={toggleSafeArea}
@@ -146,7 +167,7 @@ export function PreviewStage() {
       </div>
 
       <div className="flex-1 min-h-0 py-2 flex items-center justify-center w-full">
-        <div className="h-full max-h-[62vh] aspect-[9/16] rounded-xl overflow-hidden border border-neutral-800 shadow-2xl bg-black">
+        <div className="relative h-full max-h-[62vh] aspect-[9/16] rounded-xl overflow-hidden border border-neutral-800 shadow-2xl bg-black">
           <canvas
             ref={canvasRef}
             width={canvasW}
@@ -155,6 +176,16 @@ export function PreviewStage() {
             aria-label={project.meta.title}
             className="w-full h-full block"
           />
+          {editRegions && activeScene?.template === 'map' && (
+            <MapPolygonOverlay
+              sceneId={activeScene.id}
+              data={activeScene.data}
+              localT={Math.max(0, currentTime - activeScene.start)}
+              onDone={() => {
+                setEditRegions(false);
+              }}
+            />
+          )}
         </div>
       </div>
 

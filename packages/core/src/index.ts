@@ -76,3 +76,4 @@ export type {
 } from './validators.js';
 
 export { MONGOL_SAMPLE_PROJECT } from './samples/mongol.js';
+export { BACH_DANG_SAMPLE_PROJECT } from './samples/bachDang.js';
