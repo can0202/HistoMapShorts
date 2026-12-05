@@ -11,3 +11,68 @@ export {
   SUPPORTED_LANGS,
 } from './constants.js';
 export type { AppLang } from './constants.js';
+
+export {
+  EaseTypeSchema,
+  applyEase,
+  clamp01,
+  createKeyframesSchema,
+  evaluateKeyframes,
+  lerp,
+} from './interpolation.js';
+export type { EaseType, Keyframe } from './interpolation.js';
+
+export {
+  ActorPoseSchema,
+  ActorSchema,
+  ArrowSchema,
+  BBoxSchema,
+  BigtextTemplateDataSchema,
+  ClaimConfidenceSchema,
+  ClaimSchema,
+  LonLatSchema,
+  MapTemplateDataSchema,
+  MarkerSchema,
+  ProjectSchema,
+  RegionSchema,
+  SceneSchema,
+  SplitPanelSchema,
+  SplitTemplateDataSchema,
+  StickmanTemplateDataSchema,
+  StyleTokensSchema,
+  computeSceneStarts,
+  getProjectDuration,
+} from './schema.js';
+export type {
+  Actor,
+  ActorPose,
+  Arrow,
+  BBox,
+  BigtextTemplateData,
+  Claim,
+  ClaimConfidence,
+  LonLat,
+  MapTemplateData,
+  Marker,
+  Project,
+  Region,
+  Scene,
+  SplitPanel,
+  SplitTemplateData,
+  StickmanTemplateData,
+} from './schema.js';
+
+export {
+  VI_WORDS_PER_SEC,
+  countWords,
+  estimateNarrationDurationSec,
+  validateProject,
+} from './validators.js';
+export type {
+  DisputedZoneCheckInput,
+  ValidationCode,
+  ValidationIssue,
+  ValidationSeverity,
+} from './validators.js';
+
+export { MONGOL_SAMPLE_PROJECT } from './samples/mongol.js';
