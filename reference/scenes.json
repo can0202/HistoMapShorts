@@ -1,0 +1,11 @@
+{
+  "title": "Mong Co o lai hay rut quan",
+  "fps": 30,
+  "duration": 20,
+  "voice": "vi-VN-NamMinhNeural",
+  "scenes": [
+    {"start": 0, "narration": "Năm 1241, kỵ binh Mông Cổ đã tiến sâu vào trung tâm châu Âu."},
+    {"start": 6, "narration": "Đại hãn Ogedei qua đời, họ rút quân. Nhưng nếu họ ở lại thì sao?"},
+    {"start": 13, "narration": "Giả định: Hungary sụp đổ, và bản đồ châu Âu bị vẽ lại hoàn toàn."}
+  ]
+}

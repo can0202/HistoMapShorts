@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Demo short: bản đồ + stickman + chữ lớn</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f1ede4;--fg:#231d12;--chip:#fff;--line:#c9bfa8;--acc:#b3261e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15110b;--fg:#f0e6d0;--chip:#241d12;--line:#4a3d27;--acc:#ff6b5e}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--fg);font-family:"Be Vietnam Pro",system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px}
+h1{font-size:15px;font-weight:900;margin:2px 0 0;text-align:center}
+.stage{flex:1;min-height:0;aspect-ratio:9/16;max-width:100%;border-radius:14px;overflow:hidden;box-shadow:0 8px 30px #0006}
+canvas{width:100%;height:100%;display:block}
+.bar{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+button{font:600 13px "Be Vietnam Pro",system-ui,sans-serif;color:var(--fg);background:var(--chip);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+p{margin:0;font-size:12px;opacity:.75;text-align:center}
+</style>
+</head>
+<body>
+<h1>Demo: Mông Cổ ở lại hay rút quân?</h1>
+<div class="stage"><canvas id="c" width="1080" height="1920" aria-label="Video demo bản đồ lịch sử với nhân vật stickman"></canvas></div>
+<div class="bar">
+  <button id="pp">Tạm dừng</button>
+  <button data-s="0">Cảnh 1: Bản đồ</button>
+  <button data-s="1">Cảnh 2: Chia đôi</button>
+  <button data-s="2">Cảnh 3: Giả định</button>
+</div>
+<p>Bản đồ chỉ là hình minh họa đơn giản, app thật sẽ dùng dữ liệu GeoJSON.</p>
+<script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const W=540,H=960,FONT='"Be Vietnam Pro",Impact,sans-serif';
+const SC=[[0,6],[6,13],[13,20]],TOTAL=20;
+const CAP=["1241: kỵ binh Mông Cổ tiến sâu vào châu Âu.","Đại hãn qua đời, họ rút quân. Nhưng nếu ở lại?","Giả định: bản đồ châu Âu bị vẽ lại."];
+let t=0,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,last=performance.now();
+const ease=x=>{x=Math.max(0,Math.min(1,x));return x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2};
+const lerp=(a,b,k)=>a+(b-a)*k;
+
+function txt(s,x,y,size,col,align,maxW,stroke){
+  ctx.font='900 '+size+'px '+FONT;
+  const w=ctx.measureText(s).width;
+  if(maxW&&w>maxW){size*=maxW/w;ctx.font='900 '+size+'px '+FONT}
+  ctx.textAlign=align||'left';ctx.textBaseline='alphabetic';
+  if(stroke){ctx.lineJoin='round';ctx.lineWidth=size*.16;ctx.strokeStyle=stroke;ctx.strokeText(s,x,y)}
+  ctx.fillStyle=col;ctx.fillText(s,x,y);
+}
+function ln(a,b,c,d){ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.stroke()}
+
+/* stickman: x,y = feet, h = height */
+function man(x,y,h,ph,mode,col){
+  ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineCap='round';ctx.lineWidth=h*.075;
+  const s=Math.sin(ph),push=mode==='push',lean=push?h*.16:0;
+  const hip=[x,y-h*.45],nk=[x+lean,y-h*.78];
+  ln(hip[0],hip[1],nk[0],nk[1]);
+  const sw=push?.12:.22;
+  ln(hip[0],hip[1],x+s*h*sw+(push?h*.1:0),y);
+  ln(hip[0],hip[1],x-s*h*sw-(push?h*.05:0),y-(push?0:Math.max(0,-s)*h*.08));
+  const sh=[nk[0],nk[1]+h*.05];
+  if(push){ln(sh[0],sh[1],x+h*.42,y-h*.6);ln(sh[0],sh[1]+h*.03,x+h*.42,y-h*.52)}
+  else{ln(sh[0],sh[1],x-s*h*.2,y-h*.4);ln(sh[0],sh[1],x+s*h*.2,y-h*.4)}
+  ctx.beginPath();ctx.arc(nk[0]+(push?h*.04:0),nk[1]-h*.12,h*.11,0,7);ctx.fill();
+}
+
+/* ---------- map scenes ---------- */
+const LAND=[[10,520],[50,430],40,[100,330],[150,250],[200,230],[260,250],[300,205],[380,225],[540,215],[540,720],[430,690],[380,640],[330,600],[300,640],[270,585],[230,640],[180,685],[120,650],[50,600]]
+ .filter(p=>p.length).map(p=>p);
+const SPK=Array.from({length:70},(_,i)=>[(i*97%540),(i*53%960),(i%3)+.5]);
+function landPath(){ctx.beginPath();LAND.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath()}
+function arrow(x1,y,x2,col){
+  ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=7;ctx.lineCap='round';
+  ln(x1,y,x2+8,y);ctx.beginPath();ctx.moveTo(x2-6,y);ctx.lineTo(x2+12,y-13);ctx.lineTo(x2+12,y+13);ctx.fill();
+}
+function drawMap(edge,head,sub,l,flag){
+  const g=ctx.createRadialGradient(270,480,120,270,480,640);g.addColorStop(0,'#e6d3a6');g.addColorStop(1,'#a98a55');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#6b4d1f22';SPK.forEach(p=>{ctx.beginPath();ctx.arc(p[0],p[1],p[2],0,7);ctx.fill()});
+  ctx.save();landPath();ctx.fillStyle='#efe0b8';ctx.fill();
+  ctx.clip();
+  ctx.fillStyle='rgba(190,30,25,.62)';ctx.fillRect(edge,0,W-edge+4,H);
+  ctx.strokeStyle='#7a0f0f';ctx.lineWidth=5;ln(edge,200,edge,740);
+  ctx.restore();
+  landPath();ctx.strokeStyle='#4a3315';ctx.lineWidth=3;ctx.stroke();
+  /* mountains + rivers */
+  ctx.lineWidth=2;ctx.strokeStyle='#4a331588';
+  for(let i=0;i<9;i++){const x=330+i*14,y=520-(i%3)*8;ln(x,y,x+7,y-12);ln(x+7,y-12,x+14,y)}
+  ctx.beginPath();ctx.moveTo(250,440);ctx.bezierCurveTo(300,470,340,430,420,470);ctx.stroke();
+  /* cities */
+  [['Legnica',305,300],['Mohi',385,395],['Vienna',270,455],['Adriatic',255,610]].forEach(c=>{
+    ctx.fillStyle='#2b1d0a';ctx.beginPath();ctx.arc(c[1],c[2],5,0,7);ctx.fill();
+    ctx.font='600 13px '+FONT;ctx.textAlign='left';ctx.fillText(c[0],c[1]+9,c[2]+4)});
+  /* arrows */
+  const k=ease(l/1.2);ctx.globalAlpha=k;
+  [300,430,560].forEach((y,i)=>arrow(edge+90+i*20,y,edge+8,'#8f1010'));ctx.globalAlpha=1;
+  /* stickman marching with flag */
+  const fx=edge+30,fy=495;
+  man(fx,fy,70,t*8,'walk','#2b1d0a');
+  ctx.strokeStyle='#2b1d0a';ctx.lineWidth=3;ln(fx+14,fy,fx+14,fy-105);
+  ctx.fillStyle='#b3261e';ctx.beginPath();ctx.moveTo(fx+14,fy-105);
+  for(let i=0;i<=10;i++)ctx.lineTo(fx+14+i*3.2,fy-105+Math.sin(t*6+i*.7)*4+i*0.2);
+  ctx.lineTo(fx+46,fy-78);ctx.lineTo(fx+14,fy-82);ctx.fill();
+  /* texts */
+  const pop=1+Math.max(0,1-l*3)*.4;
+  ctx.save();ctx.translate(270,125);ctx.scale(pop,pop);txt(head,0,0,104,'#fff','center',500,'#3a0b0b');ctx.restore();
+  txt(sub,270,172,22,'#3a0b0b','center',500);
+}
+function scene0(l){drawMap(lerp(540,300,ease(l/5)),'1241','MÔNG CỔ TIẾN VÀO CHÂU ÂU',l)}
+function scene2(l){
+  drawMap(lerp(300,95,ease(l/5.5)),'NẾU Ở LẠI','châu Âu sẽ ra sao?',l);
+  if(l>1.5){ /* stamp */
+    const a=Math.min(1,(l-1.5)*3),sc=1+(1-a)*1.6;
+    ctx.save();ctx.globalAlpha=a;ctx.translate(380,800);ctx.rotate(-.2);ctx.scale(sc,sc);
+    ctx.strokeStyle='#fff';ctx.lineWidth=5;ctx.strokeRect(-110,-36,220,64);
+    txt('GIẢ ĐỊNH',0,17,46,'#fff','center',200,'#3a0b0b');ctx.restore();
+  }
+}
+
+/* ---------- split-screen push scene ---------- */
+function panel(y0,h,theme,l){
+  const red=theme==='red',hh=h;
+  ctx.save();ctx.beginPath();ctx.rect(0,y0,W,hh);ctx.clip();
+  const g=ctx.createLinearGradient(0,y0,0,y0+hh);
+  g.addColorStop(0,red?'#4a0c12':'#4a3410');g.addColorStop(1,red?'#140406':'#140e04');
+  ctx.fillStyle=g;ctx.fillRect(0,y0,W,hh);
+  /* spotlight */
+  const sg=ctx.createLinearGradient(0,y0,0,y0+hh);sg.addColorStop(0,red?'rgba(255,60,50,.35)':'rgba(255,200,90,.3)');sg.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=sg;ctx.beginPath();ctx.moveTo(150,y0);ctx.lineTo(400,y0);ctx.lineTo(540,y0+hh);ctx.lineTo(60,y0+hh);ctx.fill();
+  const acc=red?'#ff4d3d':'#ffc247',p=l/7;
+  /* ramp */
+  ctx.save();ctx.translate(-20,y0+hh-55);ctx.rotate(-.3);
+  ctx.fillStyle='#0b0708';ctx.fillRect(-100,0,900,400);
+  ctx.strokeStyle=acc;ctx.lineWidth=3;ln(-100,0,800,0);
+  const R=52;let u,boul;
+  if(red){u=70+60*ease(p)+Math.sin(t*5)*4;boul='−1 ĐẠI HÃN'}
+  else{u=70+250*ease(p);boul='+'+Math.round(30000*ease(p*1.3)).toLocaleString('en').replace(/,/g,'.')}
+  const bx=u+70+R*.2;
+  man(u,0,92,t*(red?4:7),'push','#f5f0e6');
+  if(!red)man(u-42,0,86,t*7+1.5,'push','#c9c2b4');
+  ctx.save();ctx.translate(bx,-R);ctx.rotate(bx/R);
+  ctx.fillStyle=red?'#5b1a1a':'#6b4a14';ctx.strokeStyle=acc;ctx.lineWidth=3;
+  ctx.beginPath();ctx.arc(0,0,R,0,7);ctx.fill();ctx.stroke();
+  ctx.strokeStyle='#0008';ctx.lineWidth=2;ln(-20,-30,0,-5);ln(0,-5,22,-20);ln(0,-5,-6,28);
+  ctx.restore();
+  txt(boul,bx,-R+7,red?20:26,acc,'center',R*1.9,'#000');
+  ctx.restore();
+  /* headings */
+  txt(red?'RÚT QUÂN':'Ở LẠI',14,y0+96,54,'#fff','left',300);
+  txt(red?'1242 · châu Âu thoát nạn':'giả định · bản đồ bị vẽ lại',16,y0+122,18,acc,'left',300);
+  ctx.restore();
+}
+function scene1(l){
+  ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+  panel(0,478,'red',l);panel(482,478,'gold',l);
+  ctx.fillStyle='#000';ctx.beginPath();ctx.arc(270,480,24,0,7);ctx.fill();
+  txt('VS',270,488,22,'#fff','center');
+  txt('CÙNG MỘT ĐẾ CHẾ. HAI KẾT CỤC.',270,24,15,'#fff','center',500);
+}
+
+/* ---------- caption + loop ---------- */
+function caption(s){
+  ctx.font='900 21px '+FONT;
+  const w=Math.min(500,ctx.measureText(s).width+36);
+  ctx.fillStyle='rgba(0,0,0,.72)';ctx.beginPath();ctx.roundRect(270-w/2,872,w,46,12);ctx.fill();
+  txt(s,270,903,21,'#fff','center',w-30);
+}
+function sceneIdx(){return SC.findIndex(s=>t>=s[0]&&t<s[1])}
+function frame(now){
+  const dt=(now-last)/1000;last=now;
+  if(!paused){t+=Math.min(dt,.1);if(t>=TOTAL)t-=TOTAL}
+  draw();requestAnimationFrame(frame);
+}
+function draw(){
+  ctx.setTransform(2,0,0,2,0,0);
+  const i=Math.max(0,sceneIdx()),l=t-SC[i][0];
+  [scene0,scene1,scene2][i](l);
+  caption(CAP[i]);
+  document.querySelectorAll('[data-s]').forEach(b=>b.classList.toggle('on',+b.dataset.s===i));
+}
+window.__draw=tt=>{t=tt;draw()};
+const pp=document.getElementById('pp');
+const setPP=()=>pp.textContent=paused?'Phát':'Tạm dừng';
+pp.onclick=()=>{paused=!paused;setPP()};
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{t=SC[+b.dataset.s][0];});
+setPP();
+(document.fonts&&document.fonts.load?Promise.all([document.fonts.load('900 20px "Be Vietnam Pro"'),document.fonts.load('600 13px "Be Vietnam Pro"')]).catch(()=>{}):Promise.resolve()).then(()=>{if(location.hash==='#export'){draw();window.__ready=true}else requestAnimationFrame(frame)});
+</script>
+</body>
+</html>
