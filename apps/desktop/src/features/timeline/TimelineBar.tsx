@@ -77,6 +77,26 @@ export function TimelineBar() {
           className="pointer-events-none absolute top-0 bottom-0 w-0.5 bg-amber-400 shadow-[0_0_6px_#fbbf24]"
         />
       </div>
+
+      {/* Subtitle & Voice Track Summary */}
+      <div className="flex h-5 rounded overflow-hidden border border-neutral-800/80 bg-neutral-950/80 text-[10px]">
+        {project.scenes.map((scene) => {
+          const widthPct = (scene.duration / totalDuration) * 100;
+          const hasText = Boolean((scene.caption ?? scene.narration.text).trim());
+          return (
+            <div
+              key={`${scene.id}-sub`}
+              style={{ width: `${String(widthPct)}%` }}
+              className={`h-full px-1.5 flex items-center border-r border-neutral-800/80 last:border-r-0 truncate ${
+                hasText ? 'bg-sky-950/50 text-sky-300' : 'text-neutral-600'
+              }`}
+              title={scene.caption ?? scene.narration.text}
+            >
+              {hasText ? `CC: ${scene.caption ?? scene.narration.text}` : '—'}
+            </div>
+          );
+        })}
+      </div>
     </section>
   );
 }

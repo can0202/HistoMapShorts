@@ -1,3 +1,4 @@
+use serde::Deserialize;
 use std::io::Write;
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
@@ -6,7 +7,7 @@ use std::sync::mpsc::{sync_channel, SyncSender};
 use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
 use tauri::ipc::{InvokeBody, Request};
-use tauri::State;
+use tauri::{AppHandle, Manager, State};
 
 const MAX_INFLIGHT_FRAMES: usize = 8;
 
@@ -215,4 +216,168 @@ pub fn cancel_video_export(state: State<'_, ExportManager>) -> Result<(), String
         let _ = worker.join();
     }
     Ok(())
+}
+
+#[derive(Deserialize)]
+pub struct VoiceTrackInput {
+    pub path: String,
+    pub start_sec: f64,
+}
+
+#[derive(Deserialize)]
+pub struct MusicInput {
+    pub path: String,
+    pub volume: f64,
+}
+
+#[tauri::command]
+pub fn save_cached_audio(
+    app: AppHandle,
+    cache_key: String,
+    ext: String,
+    request: Request<'_>,
+) -> Result<String, String> {
+    if !cache_key
+        .chars()
+        .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
+    {
+        return Err("Invalid audio cache key.".to_string());
+    }
+    let safe_ext = match ext.as_str() {
+        "wav" => "wav",
+        "mp3" => "mp3",
+        _ => return Err("Unsupported audio extension.".to_string()),
+    };
+    let bytes = match request.body() {
+        InvokeBody::Raw(raw) => raw.clone(),
+        InvokeBody::Json(_) => return Err("Expected raw audio bytes.".to_string()),
+    };
+
+    let cache_dir = app
+        .path()
+        .app_cache_dir()
+        .map_err(|e| format!("Failed to resolve app cache dir: {e}"))?
+        .join("audio");
+    std::fs::create_dir_all(&cache_dir)
+        .map_err(|e| format!("Failed to create audio cache dir: {e}"))?;
+
+    let target = cache_dir.join(format!("{cache_key}.{safe_ext}"));
+    if !target.exists() {
+        std::fs::write(&target, &bytes)
+            .map_err(|e| format!("Failed to write cached audio: {e}"))?;
+    }
+    Ok(target.to_string_lossy().to_string())
+}
+
+#[tauri::command]
+pub fn mix_video_audio(
+    silent_video_path: String,
+    output_path: String,
+    voice_tracks: Vec<VoiceTrackInput>,
+    music: Option<MusicInput>,
+    duration_sec: f64,
+    ffmpeg_path: Option<String>,
+) -> Result<String, String> {
+    let ffmpeg_bin = ffmpeg_path
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty())
+        .unwrap_or_else(|| "ffmpeg".to_string());
+
+    if voice_tracks.is_empty() && music.is_none() {
+        std::fs::rename(&silent_video_path, &output_path)
+            .map_err(|e| format!("Failed finalizing MP4 output: {e}"))?;
+        return Ok(output_path);
+    }
+
+    let mut cmd = Command::new(&ffmpeg_bin);
+    cmd.args(["-y", "-loglevel", "error", "-i", &silent_video_path]);
+
+    let mut filters: Vec<String> = Vec::new();
+    let mut voice_labels: Vec<String> = Vec::new();
+    let mut input_idx: usize = 1;
+
+    for track in &voice_tracks {
+        cmd.args(["-i", &track.path]);
+        let delay_ms = (track.start_sec * 1000.0).round().max(0.0) as u64 + 150;
+        let label = format!("v{input_idx}");
+        filters.push(format!(
+            "[{input_idx}:a]adelay={delay_ms}|{delay_ms},volume=1.0[{label}]"
+        ));
+        voice_labels.push(format!("[{label}]"));
+        input_idx += 1;
+    }
+
+    let music_idx = if let Some(m) = &music {
+        cmd.args(["-stream_loop", "-1", "-i", &m.path]);
+        let idx = input_idx;
+        Some((idx, m.volume.clamp(0.0, 1.0)))
+    } else {
+        None
+    };
+
+    if !voice_labels.is_empty() {
+        if let Some((m_idx, m_vol)) = music_idx {
+            let voice_bus = if voice_labels.len() == 1 {
+                format!("{}acopy[voicebus]", voice_labels[0])
+            } else {
+                format!(
+                    "{}amix=inputs={}:normalize=0:duration=longest[voicebus]",
+                    voice_labels.join(""),
+                    voice_labels.len()
+                )
+            };
+            filters.push(voice_bus);
+            filters.push("[voicebus]asplit=2[vsc][vmix]".to_string());
+            filters.push(format!("[{m_idx}:a]volume={m_vol}[musicraw]"));
+            filters.push(
+                "[musicraw][vsc]sidechaincompress=threshold=0.02:ratio=6:attack=40:release=350[musicduck]"
+                    .to_string(),
+            );
+            filters.push(
+                "[vmix][musicduck]amix=inputs=2:normalize=0:duration=longest[aout]".to_string(),
+            );
+        } else if voice_labels.len() == 1 {
+            filters.push(format!("{}acopy[aout]", voice_labels[0]));
+        } else {
+            filters.push(format!(
+                "{}amix=inputs={}:normalize=0:duration=longest[aout]",
+                voice_labels.join(""),
+                voice_labels.len()
+            ));
+        }
+    } else if let Some((m_idx, m_vol)) = music_idx {
+        filters.push(format!("[{m_idx}:a]volume={m_vol}[aout]"));
+    }
+
+    cmd.args([
+        "-filter_complex",
+        &filters.join(";"),
+        "-map",
+        "0:v",
+        "-map",
+        "[aout]",
+        "-c:v",
+        "copy",
+        "-c:a",
+        "aac",
+        "-b:a",
+        "192k",
+        "-t",
+        &format!("{duration_sec:.3}"),
+        "-movflags",
+        "+faststart",
+        &output_path,
+    ]);
+
+    let output = cmd
+        .output()
+        .map_err(|e| format!("Failed to execute FFmpeg audio mix: {e}"))?;
+    let _ = std::fs::remove_file(&silent_video_path);
+
+    if !output.status.success() {
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        return Err(format!("FFmpeg audio mix failed: {stderr}"));
+    }
+
+    Ok(output_path)
 }

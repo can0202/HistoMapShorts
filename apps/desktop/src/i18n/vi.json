@@ -17,6 +17,7 @@
     "redo": "Làm lại",
     "projectTitle": "Tên dự án",
     "issues": "Kiểm tra",
+    "settings": "Cài đặt",
     "exportMp4": "Xuất MP4"
   },
   "nav": {
@@ -96,6 +97,19 @@
     "cancel": "Hủy xuất",
     "close": "Đóng",
     "done": "Xuất hoàn tất",
-    "tauriRequired": "Xuất MP4 trực tiếp cần chạy trong cửa sổ desktop Tauri (pnpm dev)."
+    "tauriRequired": "Xuất MP4 trực tiếp cần chạy trong cửa sổ desktop Tauri (pnpm dev).",
+    "includeVoice": "Kèm giọng đọc",
+    "includeSubtitles": "Kèm phụ đề",
+    "musicPath": "Nhạc nền (tùy chọn)",
+    "musicVolume": "Âm lượng nhạc"
+  },
+  "settings": {
+    "title": "Cài đặt",
+    "ttsProvider": "Bộ đọc giọng (TTS)",
+    "ttsEndpoint": "Địa chỉ server TTS",
+    "ttsVoice": "Giọng đọc mặc định",
+    "ttsApiKey": "API key (chỉ giữ trong phiên nếu dùng cloud)",
+    "apiKeyPlaceholder": "Để trống nếu chạy local miễn phí",
+    "ttsDisabled": "Tắt giọng đọc"
   }
 }

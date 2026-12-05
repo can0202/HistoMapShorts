@@ -17,6 +17,7 @@
     "redo": "Redo",
     "projectTitle": "Project title",
     "issues": "Checks",
+    "settings": "Settings",
     "exportMp4": "Export MP4"
   },
   "nav": {
@@ -96,6 +97,19 @@
     "cancel": "Cancel export",
     "close": "Close",
     "done": "Export complete",
-    "tauriRequired": "Direct MP4 export requires the Tauri desktop runtime (pnpm dev)."
+    "tauriRequired": "Direct MP4 export requires the Tauri desktop runtime (pnpm dev).",
+    "includeVoice": "Include voiceover",
+    "includeSubtitles": "Include subtitles",
+    "musicPath": "Background music (optional)",
+    "musicVolume": "Music volume"
+  },
+  "settings": {
+    "title": "Settings",
+    "ttsProvider": "TTS Provider",
+    "ttsEndpoint": "TTS Endpoint URL",
+    "ttsVoice": "Default voice",
+    "ttsApiKey": "API key (session only for cloud)",
+    "apiKeyPlaceholder": "Leave empty for free local server",
+    "ttsDisabled": "Disabled"
   }
 }

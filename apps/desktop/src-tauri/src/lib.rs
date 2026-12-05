@@ -11,6 +11,8 @@ pub fn run() {
             export::push_video_frame,
             export::finish_video_export,
             export::cancel_video_export,
+            export::save_cached_audio,
+            export::mix_video_audio,
         ])
         .run(tauri::generate_context!())
         .expect("error while running HistoMap Shorts");

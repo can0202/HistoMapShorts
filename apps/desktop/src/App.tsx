@@ -8,6 +8,7 @@ import {
 import { DEFAULT_DISPUTED_AREAS } from '@histomap/data';
 import { ExportDialog } from './features/export/ExportDialog.js';
 import { PreviewStage } from './features/editor/PreviewStage.js';
+import { SettingsDialog } from './features/settings/SettingsDialog.js';
 import { SceneListPanel } from './features/editor/SceneListPanel.js';
 import { ValidatorBanner } from './features/editor/ValidatorBanner.js';
 import { InspectorPanel } from './features/inspector/InspectorPanel.js';
@@ -39,6 +40,7 @@ export function App() {
   const [autosaveCandidate, setAutosaveCandidate] = useState<string | null>(null);
   const [ioError, setIoError] = useState<string | null>(null);
   const [exportOpen, setExportOpen] = useState<boolean>(false);
+  const [settingsOpen, setSettingsOpen] = useState<boolean>(false);
 
   const t = getMessages(lang);
   const issues = useMemo(() => validateProject(project, DEFAULT_DISPUTED_AREAS), [project]);
@@ -251,6 +253,17 @@ export function App() {
 
           <button
             type="button"
+            data-testid="open-settings-btn"
+            onClick={() => {
+              setSettingsOpen(true);
+            }}
+            className="rounded px-2.5 py-1 text-xs font-semibold bg-neutral-800 hover:bg-neutral-700 text-neutral-100"
+          >
+            {t.toolbar.settings}
+          </button>
+
+          <button
+            type="button"
             data-testid="open-export-btn"
             onClick={() => {
               setExportOpen(true);
@@ -377,6 +390,12 @@ export function App() {
         open={exportOpen}
         onClose={() => {
           setExportOpen(false);
+        }}
+      />
+      <SettingsDialog
+        open={settingsOpen}
+        onClose={() => {
+          setSettingsOpen(false);
         }}
       />
     </div>
