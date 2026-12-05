@@ -1,7 +1,7 @@
 {
   "app": {
     "name": "HistoMap Shorts",
-    "milestone": "M2 · Editor",
+    "milestone": "M6 · Polish",
     "unsaved": "Unsaved",
     "saved": "Saved",
     "autosaveFound": "Unsaved autosave recovery found.",
@@ -10,6 +10,7 @@
   },
   "toolbar": {
     "newProject": "New",
+    "welcome": "Samples",
     "aiTopic": "AI Topic",
     "openHmproj": "Open .hmproj",
     "saveHmproj": "Save .hmproj",
@@ -46,6 +47,7 @@
     "play": "Play",
     "pause": "Pause",
     "safeArea": "Safe Area",
+    "editRegions": "Edit Regions",
     "halfRes": "Half Res",
     "fps": "FPS",
     "shortcuts": "Shortcuts: Space (Play/Pause), ←/→ (1 frame), J/K/L"
@@ -67,6 +69,12 @@
     "mapStamp": "Stamp text",
     "mapBasemap": "Basemap",
     "mapProjection": "Projection",
+    "mapSkin": "Map skin",
+    "skins": {
+      "parchment": "Parchment",
+      "dark": "Dark Atlas",
+      "blueprint": "Blueprint"
+    },
     "mapRegions": "Regions",
     "revealMode": "Reveal mode",
     "revealFrom": "Sweep direction",
@@ -146,5 +154,13 @@
     "empty": "No structured claims recorded in this project.",
     "verified": "Verified ✓",
     "markVerified": "Mark as verified"
+  },
+  "welcome": {
+    "title": "Welcome to HistoMap Shorts",
+    "subtitle": "Pick a sample project or start a new historical map short.",
+    "aiDesc": "Generate script & claims with Claude",
+    "blankDesc": "Start with a single blank map scene",
+    "openDesc": "Open a .hmproj file from disk",
+    "samplesTitle": "Sample projects"
   }
 }

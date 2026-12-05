@@ -38,7 +38,7 @@ const SPECKLES: ReadonlyArray<readonly [number, number, number]> = (() => {
   ]);
 })();
 
-function createProjection(
+export function createMapProjection(
   kind: MapTemplateData['projection'],
   center: LonLat,
   zoom: number,
@@ -67,7 +67,7 @@ function getCachedProjection(
   const hit = PROJECTION_CACHE.get(key);
   if (hit) return hit;
 
-  const projection = createProjection(data.projection, center, zoom);
+  const projection = createMapProjection(data.projection, center, zoom);
   const pathGen = geoPath(projection);
   const fc = getBasemapGeoJson(data.basemap);
   const landPaths = fc.features

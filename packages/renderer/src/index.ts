@@ -12,3 +12,5 @@ export type { RenderEnv, TemplateModule } from './templates/types.js';
 
 export { renderFrame } from './render.js';
 export type { RenderFrameOptions } from './render.js';
+
+export { createMapProjection } from './templates/map.js';

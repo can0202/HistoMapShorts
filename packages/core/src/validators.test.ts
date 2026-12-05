@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  BACH_DANG_SAMPLE_PROJECT,
   MONGOL_SAMPLE_PROJECT,
   ProjectSchema,
   computeSceneStarts,
@@ -9,11 +10,16 @@ import {
 } from './index.js';
 
 describe('@histomap/core schema and validators', () => {
-  it('parses MONGOL_SAMPLE_PROJECT cleanly with zod', () => {
+  it('parses MONGOL_SAMPLE_PROJECT and BACH_DANG_SAMPLE_PROJECT cleanly with zod', () => {
     const parsed = ProjectSchema.parse(MONGOL_SAMPLE_PROJECT);
     expect(parsed.scenes).toHaveLength(3);
     expect(getProjectDuration(parsed)).toBe(20);
     expect(computeSceneStarts(parsed.scenes).map((s) => s.start)).toEqual([0, 6, 13]);
+
+    const bachDang = ProjectSchema.parse(BACH_DANG_SAMPLE_PROJECT);
+    expect(bachDang.scenes).toHaveLength(3);
+    expect(getProjectDuration(bachDang)).toBe(14);
+    expect(validateProject(bachDang).filter((i) => i.blockingExport)).toEqual([]);
   });
 
   it('produces zero blocking issues for MONGOL_SAMPLE_PROJECT', () => {
