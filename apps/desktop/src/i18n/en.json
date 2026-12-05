@@ -1,21 +1,88 @@
 {
   "app": {
     "name": "HistoMap Shorts",
-    "tagline": "Code-driven 9:16 historical map shorts creator",
-    "milestone": "M1 · Core + Renderer",
-    "statusReady": "Mongol Sample Preview (1080×1920)"
+    "milestone": "M2 · Editor",
+    "unsaved": "Unsaved",
+    "saved": "Saved",
+    "autosaveFound": "Unsaved autosave recovery found.",
+    "restoreAutosave": "Restore",
+    "dismiss": "Dismiss"
+  },
+  "toolbar": {
+    "newProject": "New",
+    "openHmproj": "Open .hmproj",
+    "saveHmproj": "Save .hmproj",
+    "loadSample": "Mongol Sample",
+    "undo": "Undo",
+    "redo": "Redo",
+    "projectTitle": "Project title",
+    "issues": "Checks"
   },
   "nav": {
     "language": "Language",
-    "vi": "Tiếng Việt",
-    "en": "English"
+    "vi": "VI",
+    "en": "EN"
+  },
+  "scenes": {
+    "title": "Scenes",
+    "add": "+ Add scene",
+    "duplicate": "Duplicate",
+    "delete": "Delete",
+    "moveUp": "Up",
+    "moveDown": "Down",
+    "template": "Template",
+    "durationUnit": "s",
+    "templates": {
+      "map": "Map",
+      "split": "Split",
+      "stickman": "Stickman",
+      "bigtext": "Big Text"
+    }
   },
   "preview": {
     "play": "Play",
     "pause": "Pause",
     "safeArea": "Safe Area",
-    "scenePrefix": "Scene",
-    "time": "Time",
-    "illustrationNote": "Illustrative map rendered from minimal Natural Earth GeoJSON."
+    "halfRes": "Half Res",
+    "fps": "FPS",
+    "shortcuts": "Shortcuts: Space (Play/Pause), ←/→ (1 frame), J/K/L"
+  },
+  "inspector": {
+    "title": "Inspector",
+    "tabForm": "Form",
+    "tabJson": "Raw JSON",
+    "applyJson": "Apply JSON",
+    "jsonValid": "Valid JSON",
+    "jsonInvalid": "Invalid JSON schema",
+    "common": "General",
+    "duration": "Duration (sec)",
+    "narration": "Narration",
+    "caption": "Caption",
+    "isHypothetical": "Hypothetical scene (GIẢ ĐỊNH)",
+    "mapHeader": "Header text",
+    "mapSub": "Subtitle",
+    "mapStamp": "Stamp text",
+    "mapBasemap": "Basemap",
+    "mapProjection": "Projection",
+    "mapRegions": "Regions",
+    "revealMode": "Reveal mode",
+    "revealFrom": "Sweep direction",
+    "splitBanner": "Top banner",
+    "splitTop": "Top panel",
+    "splitBottom": "Bottom panel",
+    "theme": "Theme",
+    "heading": "Heading",
+    "sub": "Subheading",
+    "stickmanBg": "Background",
+    "bigtextBackdrop": "Backdrop color",
+    "bigtextLines": "Text lines"
+  },
+  "timeline": {
+    "title": "Timeline",
+    "total": "Total"
+  },
+  "validator": {
+    "noIssues": "No fact-check or duration warnings.",
+    "blocking": "Blocking"
   }
 }

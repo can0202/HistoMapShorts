@@ -44,7 +44,7 @@ export default defineConfig(
     },
   },
   {
-    files: ['*.ts', 'apps/*/vite.config.ts'],
+    files: ['*.ts', 'apps/*/vite.config.ts', 'apps/*/playwright.config.ts', 'apps/*/e2e/**/*.ts'],
     extends: [...tseslint.configs.recommended],
   },
   prettier,
