@@ -2,19 +2,20 @@
   "app": {
     "name": "HistoMap Shorts",
     "tagline": "Code-driven 9:16 historical map shorts creator",
-    "milestone": "M0 · Project Scaffold",
-    "statusReady": "Application scaffold is ready"
+    "milestone": "M1 · Core + Renderer",
+    "statusReady": "Mongol Sample Preview (1080×1920)"
   },
   "nav": {
     "language": "Language",
     "vi": "Tiếng Việt",
     "en": "English"
   },
-  "workspace": {
-    "logicalCanvas": "Logical canvas",
-    "exportResolution": "Export resolution",
-    "defaultFps": "Default frame rate",
-    "fontCheckTitle": "Vietnamese diacritics check (Be Vietnam Pro)",
-    "fontCheckSample": "Năm 1241, kỵ binh Mông Cổ tiến sâu vào châu Âu — Đại hãn qua đời, giả định lịch sử."
+  "preview": {
+    "play": "Play",
+    "pause": "Pause",
+    "safeArea": "Safe Area",
+    "scenePrefix": "Scene",
+    "time": "Time",
+    "illustrationNote": "Illustrative map rendered from minimal Natural Earth GeoJSON."
   }
 }

@@ -6,8 +6,8 @@ describe('desktop i18n', () => {
     const vi = getMessages('vi');
     const en = getMessages('en');
     expect(vi.app.name).toBe('HistoMap Shorts');
-    expect(vi.app.milestone).toContain('M0');
-    expect(en.app.milestone).toContain('M0');
+    expect(vi.app.milestone).toContain('M1');
+    expect(en.app.milestone).toContain('M1');
     expect(vi.nav.language).not.toBe(en.nav.language);
   });
 });

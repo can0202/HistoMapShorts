@@ -2,19 +2,20 @@
   "app": {
     "name": "HistoMap Shorts",
     "tagline": "Tạo video short bản đồ lịch sử 9:16 từ dữ liệu bằng code",
-    "milestone": "M0 · Khung dự án",
-    "statusReady": "Khung ứng dụng đã sẵn sàng"
+    "milestone": "M1 · Core + Renderer",
+    "statusReady": "Xem trước mẫu Mông Cổ (1080×1920)"
   },
   "nav": {
     "language": "Ngôn ngữ",
     "vi": "Tiếng Việt",
     "en": "English"
   },
-  "workspace": {
-    "logicalCanvas": "Hệ tọa độ logic",
-    "exportResolution": "Độ phân giải xuất",
-    "defaultFps": "Khung hình mặc định",
-    "fontCheckTitle": "Kiểm tra hiển thị dấu tiếng Việt (Be Vietnam Pro)",
-    "fontCheckSample": "Năm 1241, kỵ binh Mông Cổ tiến sâu vào châu Âu — Đại hãn qua đời, giả định lịch sử."
+  "preview": {
+    "play": "Phát",
+    "pause": "Tạm dừng",
+    "safeArea": "Vùng an toàn",
+    "scenePrefix": "Cảnh",
+    "time": "Thời gian",
+    "illustrationNote": "Bản đồ minh họa dùng dữ liệu GeoJSON tối giản (Natural Earth)."
   }
 }
