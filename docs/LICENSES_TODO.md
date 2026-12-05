@@ -13,7 +13,9 @@
 
 ## 3. TTS Providers (M4)
 
-- Prototype `reference/render.py` uses `edge-tts` (unofficial Edge read-aloud endpoint). **Do NOT ship `edge-tts` in production.** Use official API-key TTS provider (e.g. Azure Speech / ElevenLabs / OpenAI TTS) or local Piper (verify Piper model licenses individually).
+- Prototype `reference/render.py` uses `edge-tts` (unofficial Edge read-aloud endpoint). **Do NOT ship `edge-tts` in production.**
+- **VieNeu-TTS (`pnnbao97/VieNeu-TTS`):** Open-source versions (`v3-Turbo` and earlier) are licensed under **Apache-2.0** (free local or self-hosted server). Hosted cloud `api.vieneu.io` (v4+) is proprietary.
+- **Piper TTS:** Engine is **MIT** licensed; verify individual `.onnx` voice model licenses before bundling any offline voice packs in M6.
 
 ## 4. Historical Region Packs & Map Data (M1 / M6)
 

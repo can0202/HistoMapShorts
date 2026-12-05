@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { getMessages } from '../../i18n/index.js';
 import { useEditorStore } from '../../store/editorStore.js';
+import { useSettingsStore } from '../../store/settingsStore.js';
 import { exportProjectToMp4, isTauriRuntime, type ExportProgress } from './exportLoop.js';
 
 interface ExportDialogProps {
@@ -20,10 +21,21 @@ export function ExportDialog({ open, onClose }: ExportDialogProps) {
   const lang = useEditorStore((s) => s.lang);
   const t = getMessages(lang);
 
+  const ttsProvider = useSettingsStore((s) => s.ttsProvider);
+  const ttsBaseUrl = useSettingsStore((s) => s.ttsBaseUrl);
+  const ttsVoice = useSettingsStore((s) => s.ttsVoice);
+  const ttsApiKey = useSettingsStore((s) => s.ttsApiKey);
+  const defaultFfmpeg = useSettingsStore((s) => s.ffmpegPath);
+
   const [fps, setFps] = useState<30 | 60>(30);
   const [scale, setScale] = useState<number>(2);
   const [outputPath, setOutputPath] = useState<string>('histomap-export.mp4');
-  const [ffmpegPath, setFfmpegPath] = useState<string>('');
+  const [ffmpegPath, setFfmpegPath] = useState<string>(defaultFfmpeg);
+  const [includeVoice, setIncludeVoice] = useState<boolean>(false);
+  const [includeSubtitles, setIncludeSubtitles] = useState<boolean>(true);
+  const [musicPath, setMusicPath] = useState<string>('');
+  const [musicVolume, setMusicVolume] = useState<number>(0.2);
+
   const [exporting, setExporting] = useState<boolean>(false);
   const [progress, setProgress] = useState<ExportProgress | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -47,6 +59,14 @@ export function ExportDialog({ open, onClose }: ExportDialogProps) {
         fps,
         scale,
         ffmpegPath,
+        includeVoice,
+        includeSubtitles,
+        musicPath,
+        musicVolume,
+        ttsProvider,
+        ttsBaseUrl,
+        ttsVoice,
+        ttsApiKey,
         signal: controller.signal,
         onProgress: (p) => {
           setProgress(p);
@@ -137,6 +157,68 @@ export function ExportDialog({ open, onClose }: ExportDialogProps) {
             </label>
           </div>
 
+          <div className="flex items-center gap-4 pt-1">
+            <label className="flex items-center gap-2 text-neutral-200 cursor-pointer">
+              <input
+                type="checkbox"
+                disabled={exporting || ttsProvider === 'none'}
+                checked={includeVoice}
+                onChange={(e) => {
+                  setIncludeVoice(e.target.checked);
+                }}
+                className="accent-amber-500"
+              />
+              <span>
+                {t.export.includeVoice} ({ttsProvider})
+              </span>
+            </label>
+
+            <label className="flex items-center gap-2 text-neutral-200 cursor-pointer">
+              <input
+                type="checkbox"
+                disabled={exporting}
+                checked={includeSubtitles}
+                onChange={(e) => {
+                  setIncludeSubtitles(e.target.checked);
+                }}
+                className="accent-amber-500"
+              />
+              <span>{t.export.includeSubtitles}</span>
+            </label>
+          </div>
+
+          <div className="grid grid-cols-[1fr_90px] gap-2">
+            <label className="block space-y-1">
+              <span className="text-neutral-300">{t.export.musicPath}</span>
+              <input
+                type="text"
+                disabled={exporting}
+                value={musicPath}
+                placeholder="C:\music\epic.mp3"
+                onChange={(e) => {
+                  setMusicPath(e.target.value);
+                }}
+                className="w-full rounded bg-neutral-950 border border-neutral-700 px-2.5 py-1.5 text-neutral-100"
+              />
+            </label>
+
+            <label className="block space-y-1">
+              <span className="text-neutral-300">{t.export.musicVolume}</span>
+              <input
+                type="number"
+                min={0}
+                max={1}
+                step={0.05}
+                disabled={exporting}
+                value={musicVolume}
+                onChange={(e) => {
+                  setMusicVolume(Number(e.target.value) || 0.2);
+                }}
+                className="w-full rounded bg-neutral-950 border border-neutral-700 px-2 py-1.5 text-neutral-100"
+              />
+            </label>
+          </div>
+
           <label className="block space-y-1">
             <span className="text-neutral-300">{t.export.ffmpegPath}</span>
             <input
@@ -156,7 +238,7 @@ export function ExportDialog({ open, onClose }: ExportDialogProps) {
           <div className="space-y-1.5">
             <div className="flex justify-between text-neutral-300 font-mono">
               <span>
-                {progress.frame}/{progress.totalFrames} ({progress.percent}%)
+                [{progress.phase}] {progress.frame}/{progress.totalFrames} ({progress.percent}%)
               </span>
               <span>ETA: {formatMs(progress.etaMs)}</span>
             </div>
@@ -166,6 +248,13 @@ export function ExportDialog({ open, onClose }: ExportDialogProps) {
                 style={{ width: `${String(progress.percent)}%` }}
               />
             </div>
+            {progress.warnings.length > 0 && (
+              <div className="rounded border border-amber-700/60 bg-amber-950/40 p-2 text-amber-200 space-y-0.5">
+                {progress.warnings.map((w, i) => (
+                  <div key={i}>! {w}</div>
+                ))}
+              </div>
+            )}
           </div>
         )}
 
