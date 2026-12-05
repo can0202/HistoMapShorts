@@ -1,0 +1,8 @@
+dist/
+node_modules/
+target/
+reference/
+AGENTS.md
+MASTER_PROMPT_app_video_ban_do.md
+pnpm-lock.yaml
+apps/desktop/src-tauri/gen/
