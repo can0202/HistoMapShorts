@@ -24,6 +24,6 @@
 
 ## 5. M6 Pre-Release Sign-Off Checklist
 
-- [ ] Confirm FFmpeg distribution strategy (`libx264` GPL vs OS hardware encoder: Media Foundation / VideoToolbox / NVENC) before shipping public installers.
-- [ ] Include `SIL OFL 1.1` notice for `@fontsource/be-vietnam-pro` in installer About/Licenses screen.
-- [ ] Confirm no proprietary VieNeu v4 weights or third-party historical border packs are bundled in the installer.
+- [x] **Distribution Scope (2026-12-05):** Personal use only — running local `ffmpeg` (`libx264`) without public redistribution is approved by the owner. Revisit `libx264` GPL vs OS hardware encoders (`h264_mf` / `h264_videotoolbox` / `h264_nvenc`) only if distributing installers publicly later.
+- [ ] Include `SIL OFL 1.1` notice for `@fontsource/be-vietnam-pro` if distributing installers publicly.
+- [ ] Confirm no proprietary VieNeu v4 weights or third-party historical border packs are bundled if distributing installers publicly.
