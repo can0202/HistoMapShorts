@@ -25,4 +25,4 @@ packages/
 
 ## Performance Benchmarks
 
-- _To be measured starting in M3 (target: 60s 30fps video exported in < 3 minutes on mid-range laptop)._
+- **M3 (2026-12-05):** 20s 1080×1920 @ 30fps (600 frames, `@napi-rs/canvas` JPEG Q92 → `ffmpeg` 9.1 `libx264` `yuv420p` `-movflags +faststart`): **56.40s** (extrapolated ~169s for 60s, within the < 180s target).

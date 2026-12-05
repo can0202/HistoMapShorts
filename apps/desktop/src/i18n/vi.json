@@ -16,7 +16,8 @@
     "undo": "Hoàn tác",
     "redo": "Làm lại",
     "projectTitle": "Tên dự án",
-    "issues": "Kiểm tra"
+    "issues": "Kiểm tra",
+    "exportMp4": "Xuất MP4"
   },
   "nav": {
     "language": "Ngôn ngữ",
@@ -84,5 +85,17 @@
   "validator": {
     "noIssues": "Không có cảnh báo sử liệu hoặc thời lượng.",
     "blocking": "Chặn xuất"
+  },
+  "export": {
+    "title": "Xuất video MP4 (9:16)",
+    "outputPath": "Đường dẫn file xuất (.mp4)",
+    "resolution": "Độ phân giải",
+    "fps": "Khung hình / giây",
+    "ffmpegPath": "Đường dẫn FFmpeg tùy chỉnh (tùy chọn)",
+    "start": "Bắt đầu xuất",
+    "cancel": "Hủy xuất",
+    "close": "Đóng",
+    "done": "Xuất hoàn tất",
+    "tauriRequired": "Xuất MP4 trực tiếp cần chạy trong cửa sổ desktop Tauri (pnpm dev)."
   }
 }
