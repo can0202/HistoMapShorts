@@ -6,6 +6,7 @@ import {
   validateProject,
 } from '@histomap/core';
 import { DEFAULT_DISPUTED_AREAS } from '@histomap/data';
+import { ExportDialog } from './features/export/ExportDialog.js';
 import { PreviewStage } from './features/editor/PreviewStage.js';
 import { SceneListPanel } from './features/editor/SceneListPanel.js';
 import { ValidatorBanner } from './features/editor/ValidatorBanner.js';
@@ -37,6 +38,7 @@ export function App() {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [autosaveCandidate, setAutosaveCandidate] = useState<string | null>(null);
   const [ioError, setIoError] = useState<string | null>(null);
+  const [exportOpen, setExportOpen] = useState<boolean>(false);
 
   const t = getMessages(lang);
   const issues = useMemo(() => validateProject(project, DEFAULT_DISPUTED_AREAS), [project]);
@@ -249,6 +251,17 @@ export function App() {
 
           <button
             type="button"
+            data-testid="open-export-btn"
+            onClick={() => {
+              setExportOpen(true);
+            }}
+            className="rounded px-2.5 py-1 text-xs font-bold bg-emerald-500 text-neutral-950 hover:bg-emerald-400"
+          >
+            {t.toolbar.exportMp4}
+          </button>
+
+          <button
+            type="button"
             onClick={() => {
               loadProject(structuredClone(MONGOL_SAMPLE_PROJECT), true);
             }}
@@ -360,6 +373,12 @@ export function App() {
       {/* Bottom Timeline & Validator */}
       <TimelineBar />
       <ValidatorBanner issues={issues} />
+      <ExportDialog
+        open={exportOpen}
+        onClose={() => {
+          setExportOpen(false);
+        }}
+      />
     </div>
   );
 }

@@ -1,0 +1,218 @@
+import { useRef, useState } from 'react';
+import { getMessages } from '../../i18n/index.js';
+import { useEditorStore } from '../../store/editorStore.js';
+import { exportProjectToMp4, isTauriRuntime, type ExportProgress } from './exportLoop.js';
+
+interface ExportDialogProps {
+  open: boolean;
+  onClose: () => void;
+}
+
+function formatMs(ms: number): string {
+  const sec = Math.max(0, Math.round(ms / 1000));
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${String(m)}:${String(s).padStart(2, '0')}`;
+}
+
+export function ExportDialog({ open, onClose }: ExportDialogProps) {
+  const project = useEditorStore((s) => s.project);
+  const lang = useEditorStore((s) => s.lang);
+  const t = getMessages(lang);
+
+  const [fps, setFps] = useState<30 | 60>(30);
+  const [scale, setScale] = useState<number>(2);
+  const [outputPath, setOutputPath] = useState<string>('histomap-export.mp4');
+  const [ffmpegPath, setFfmpegPath] = useState<string>('');
+  const [exporting, setExporting] = useState<boolean>(false);
+  const [progress, setProgress] = useState<ExportProgress | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [donePath, setDonePath] = useState<string | null>(null);
+
+  const abortRef = useRef<AbortController | null>(null);
+
+  if (!open) return null;
+
+  const handleStart = async () => {
+    setError(null);
+    setDonePath(null);
+    setExporting(true);
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    try {
+      const resultPath = await exportProjectToMp4({
+        project,
+        outputPath,
+        fps,
+        scale,
+        ffmpegPath,
+        signal: controller.signal,
+        onProgress: (p) => {
+          setProgress(p);
+        },
+      });
+      setDonePath(resultPath);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setExporting(false);
+      abortRef.current = null;
+    }
+  };
+
+  const handleCancel = () => {
+    abortRef.current?.abort();
+  };
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={t.export.title}
+      className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4"
+    >
+      <div className="w-full max-w-md rounded-xl border border-neutral-700 bg-neutral-900 p-5 space-y-4 shadow-2xl text-xs">
+        <div className="flex items-center justify-between">
+          <h2 className="text-sm font-bold text-neutral-100">{t.export.title}</h2>
+          <button
+            type="button"
+            disabled={exporting}
+            onClick={onClose}
+            className="rounded px-2 py-1 text-neutral-400 hover:bg-neutral-800 disabled:opacity-40"
+          >
+            ×
+          </button>
+        </div>
+
+        {!isTauriRuntime() && (
+          <div className="rounded border border-amber-700/60 bg-amber-950/50 p-2.5 text-amber-200">
+            {t.export.tauriRequired}
+          </div>
+        )}
+
+        <div className="space-y-3">
+          <label className="block space-y-1">
+            <span className="text-neutral-300">{t.export.outputPath}</span>
+            <input
+              type="text"
+              disabled={exporting}
+              value={outputPath}
+              onChange={(e) => {
+                setOutputPath(e.target.value);
+              }}
+              className="w-full rounded bg-neutral-950 border border-neutral-700 px-2.5 py-1.5 text-neutral-100"
+            />
+          </label>
+
+          <div className="grid grid-cols-2 gap-3">
+            <label className="block space-y-1">
+              <span className="text-neutral-300">{t.export.resolution}</span>
+              <select
+                disabled={exporting}
+                value={scale}
+                onChange={(e) => {
+                  setScale(Number(e.target.value));
+                }}
+                className="w-full rounded bg-neutral-950 border border-neutral-700 px-2 py-1.5 text-neutral-100"
+              >
+                <option value={2}>1080×1920 (Full HD 9:16)</option>
+                <option value={1}>540×960 (Draft)</option>
+              </select>
+            </label>
+
+            <label className="block space-y-1">
+              <span className="text-neutral-300">{t.export.fps}</span>
+              <select
+                disabled={exporting}
+                value={fps}
+                onChange={(e) => {
+                  setFps(Number(e.target.value) === 60 ? 60 : 30);
+                }}
+                className="w-full rounded bg-neutral-950 border border-neutral-700 px-2 py-1.5 text-neutral-100"
+              >
+                <option value={30}>30 fps</option>
+                <option value={60}>60 fps</option>
+              </select>
+            </label>
+          </div>
+
+          <label className="block space-y-1">
+            <span className="text-neutral-300">{t.export.ffmpegPath}</span>
+            <input
+              type="text"
+              disabled={exporting}
+              value={ffmpegPath}
+              placeholder="ffmpeg (PATH)"
+              onChange={(e) => {
+                setFfmpegPath(e.target.value);
+              }}
+              className="w-full rounded bg-neutral-950 border border-neutral-700 px-2.5 py-1.5 text-neutral-100"
+            />
+          </label>
+        </div>
+
+        {progress && (
+          <div className="space-y-1.5">
+            <div className="flex justify-between text-neutral-300 font-mono">
+              <span>
+                {progress.frame}/{progress.totalFrames} ({progress.percent}%)
+              </span>
+              <span>ETA: {formatMs(progress.etaMs)}</span>
+            </div>
+            <div className="h-2 rounded-full bg-neutral-800 overflow-hidden">
+              <div
+                className="h-full bg-amber-500 transition-all"
+                style={{ width: `${String(progress.percent)}%` }}
+              />
+            </div>
+          </div>
+        )}
+
+        {error && (
+          <div className="rounded border border-red-700/60 bg-red-950/60 p-2.5 text-red-200">
+            {error}
+          </div>
+        )}
+
+        {donePath && (
+          <div className="rounded border border-emerald-700/60 bg-emerald-950/60 p-2.5 text-emerald-200 break-all">
+            {t.export.done}: {donePath}
+          </div>
+        )}
+
+        <div className="flex justify-end gap-2 pt-2">
+          {exporting ? (
+            <button
+              type="button"
+              onClick={handleCancel}
+              className="rounded bg-red-600 px-3 py-1.5 font-bold text-white hover:bg-red-500"
+            >
+              {t.export.cancel}
+            </button>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={onClose}
+                className="rounded bg-neutral-800 px-3 py-1.5 font-semibold text-neutral-200 hover:bg-neutral-700"
+              >
+                {t.export.close}
+              </button>
+              <button
+                type="button"
+                data-testid="start-export-btn"
+                onClick={() => {
+                  void handleStart();
+                }}
+                className="rounded bg-amber-500 px-3 py-1.5 font-bold text-neutral-950 hover:bg-amber-400"
+              >
+                {t.export.start}
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

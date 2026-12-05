@@ -16,7 +16,8 @@
     "undo": "Undo",
     "redo": "Redo",
     "projectTitle": "Project title",
-    "issues": "Checks"
+    "issues": "Checks",
+    "exportMp4": "Export MP4"
   },
   "nav": {
     "language": "Language",
@@ -84,5 +85,17 @@
   "validator": {
     "noIssues": "No fact-check or duration warnings.",
     "blocking": "Blocking"
+  },
+  "export": {
+    "title": "Export MP4 Video (9:16)",
+    "outputPath": "Output path (.mp4)",
+    "resolution": "Resolution",
+    "fps": "Frame rate",
+    "ffmpegPath": "Custom FFmpeg path (optional)",
+    "start": "Start export",
+    "cancel": "Cancel export",
+    "close": "Close",
+    "done": "Export complete",
+    "tauriRequired": "Direct MP4 export requires the Tauri desktop runtime (pnpm dev)."
   }
 }
