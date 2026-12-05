@@ -1,0 +1,459 @@
+import { useEffect, useState } from 'react';
+import { SceneSchema, type Scene } from '@histomap/core';
+import { getMessages } from '../../i18n/index.js';
+import { useEditorStore } from '../../store/editorStore.js';
+
+export function InspectorPanel() {
+  const scenes = useEditorStore((s) => s.project.scenes);
+  const selectedSceneId = useEditorStore((s) => s.selectedSceneId);
+  const lang = useEditorStore((s) => s.lang);
+  const updateScene = useEditorStore((s) => s.updateScene);
+  const replaceScene = useEditorStore((s) => s.replaceScene);
+
+  const scene = scenes.find((s) => s.id === selectedSceneId) ?? scenes[0];
+  const [tab, setTab] = useState<'form' | 'json'>('form');
+  const [rawJson, setRawJson] = useState<string>('');
+  const [jsonError, setJsonError] = useState<string | null>(null);
+  const t = getMessages(lang);
+
+  useEffect(() => {
+    if (scene) {
+      setRawJson(JSON.stringify(scene, null, 2));
+      setJsonError(null);
+    }
+  }, [scene]);
+
+  if (!scene) return null;
+
+  const applyRawJson = () => {
+    try {
+      const parsed: unknown = JSON.parse(rawJson);
+      const result = SceneSchema.safeParse(parsed);
+      if (!result.success) {
+        setJsonError(result.error.issues.map((i) => i.message).join('; '));
+        return;
+      }
+      setJsonError(null);
+      replaceScene(scene.id, result.data);
+    } catch (err) {
+      setJsonError(err instanceof Error ? err.message : t.inspector.jsonInvalid);
+    }
+  };
+
+  return (
+    <aside
+      aria-label={t.inspector.title}
+      className="flex flex-col border-l border-neutral-800 bg-neutral-900/60 h-full min-h-0"
+    >
+      <div className="px-3 py-2 border-b border-neutral-800 flex items-center justify-between">
+        <h2 className="text-xs font-bold uppercase tracking-wider text-neutral-300">
+          {t.inspector.title}
+        </h2>
+        <div className="flex rounded border border-neutral-700 overflow-hidden">
+          <button
+            type="button"
+            onClick={() => {
+              setTab('form');
+            }}
+            className={`px-2 py-0.5 text-[11px] font-semibold ${
+              tab === 'form'
+                ? 'bg-amber-500 text-neutral-950'
+                : 'bg-neutral-950 text-neutral-300 hover:bg-neutral-800'
+            }`}
+          >
+            {t.inspector.tabForm}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setTab('json');
+            }}
+            className={`px-2 py-0.5 text-[11px] font-semibold ${
+              tab === 'json'
+                ? 'bg-amber-500 text-neutral-950'
+                : 'bg-neutral-950 text-neutral-300 hover:bg-neutral-800'
+            }`}
+          >
+            {t.inspector.tabJson}
+          </button>
+        </div>
+      </div>
+
+      {tab === 'json' ? (
+        <div className="flex-1 flex flex-col p-3 gap-2 min-h-0">
+          <textarea
+            aria-label={t.inspector.tabJson}
+            value={rawJson}
+            onChange={(e) => {
+              setRawJson(e.target.value);
+            }}
+            spellCheck={false}
+            className="flex-1 w-full rounded bg-neutral-950 border border-neutral-700 p-2 font-mono text-[11px] text-neutral-200 resize-none focus-visible:outline-2 focus-visible:outline-amber-400"
+          />
+          {jsonError && (
+            <p className="text-xs text-red-400 break-words">
+              {t.inspector.jsonInvalid}: {jsonError}
+            </p>
+          )}
+          <button
+            type="button"
+            onClick={applyRawJson}
+            className="rounded bg-amber-500 px-3 py-1.5 text-xs font-bold text-neutral-950 hover:bg-amber-400"
+          >
+            {t.inspector.applyJson}
+          </button>
+        </div>
+      ) : (
+        <div className="flex-1 overflow-y-auto p-3 space-y-4 text-xs">
+          {/* Common fields */}
+          <div className="space-y-2.5">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-neutral-400">
+              {t.inspector.common}
+            </div>
+
+            <label className="block space-y-1">
+              <span className="text-neutral-300">{t.inspector.duration}</span>
+              <input
+                type="number"
+                min={1}
+                max={60}
+                step={0.5}
+                data-testid="inspector-duration"
+                value={scene.duration}
+                onChange={(e) => {
+                  const val = Math.max(0.5, Number(e.target.value) || 1);
+                  updateScene(scene.id, (draft) => {
+                    draft.duration = val;
+                  });
+                }}
+                className="w-full rounded bg-neutral-950 border border-neutral-700 px-2 py-1.5 text-neutral-100"
+              />
+            </label>
+
+            <label className="block space-y-1">
+              <span className="text-neutral-300">{t.inspector.caption}</span>
+              <input
+                type="text"
+                data-testid="inspector-caption"
+                value={scene.caption ?? ''}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  updateScene(scene.id, (draft) => {
+                    draft.caption = val;
+                  });
+                }}
+                className="w-full rounded bg-neutral-950 border border-neutral-700 px-2 py-1.5 text-neutral-100"
+              />
+            </label>
+
+            <label className="block space-y-1">
+              <span className="text-neutral-300">{t.inspector.narration}</span>
+              <textarea
+                rows={2}
+                data-testid="inspector-narration"
+                value={scene.narration.text}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  updateScene(scene.id, (draft) => {
+                    draft.narration.text = val;
+                  });
+                }}
+                className="w-full rounded bg-neutral-950 border border-neutral-700 px-2 py-1.5 text-neutral-100 resize-y"
+              />
+            </label>
+
+            <label className="flex items-center gap-2 text-neutral-200 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={scene.data.isHypothetical}
+                onChange={(e) => {
+                  const checked = e.target.checked;
+                  updateScene(scene.id, (draft) => {
+                    draft.data.isHypothetical = checked;
+                  });
+                }}
+                className="accent-amber-500"
+              />
+              <span>{t.inspector.isHypothetical}</span>
+            </label>
+          </div>
+
+          {/* Template-specific fields */}
+          {scene.template === 'map' && (
+            <MapFields scene={scene} updateScene={updateScene} lang={lang} />
+          )}
+          {scene.template === 'split' && (
+            <SplitFields scene={scene} updateScene={updateScene} lang={lang} />
+          )}
+          {scene.template === 'stickman' && (
+            <StickmanFields scene={scene} updateScene={updateScene} lang={lang} />
+          )}
+          {scene.template === 'bigtext' && (
+            <BigtextFields scene={scene} updateScene={updateScene} lang={lang} />
+          )}
+        </div>
+      )}
+    </aside>
+  );
+}
+
+interface SubProps<K extends Scene['template']> {
+  scene: Extract<Scene, { template: K }>;
+  updateScene: (id: string, updater: (scene: Scene) => void) => void;
+  lang: 'vi' | 'en';
+}
+
+function MapFields({ scene, updateScene, lang }: SubProps<'map'>) {
+  const t = getMessages(lang);
+  return (
+    <div className="space-y-2.5 pt-3 border-t border-neutral-800">
+      <label className="block space-y-1">
+        <span className="text-neutral-300">{t.inspector.mapHeader}</span>
+        <input
+          type="text"
+          data-testid="inspector-map-header"
+          value={scene.data.header.text}
+          onChange={(e) => {
+            const val = e.target.value;
+            updateScene(scene.id, (draft) => {
+              if (draft.template === 'map') draft.data.header.text = val;
+            });
+          }}
+          className="w-full rounded bg-neutral-950 border border-neutral-700 px-2 py-1.5 text-neutral-100"
+        />
+      </label>
+
+      <label className="block space-y-1">
+        <span className="text-neutral-300">{t.inspector.mapSub}</span>
+        <input
+          type="text"
+          value={scene.data.header.sub}
+          onChange={(e) => {
+            const val = e.target.value;
+            updateScene(scene.id, (draft) => {
+              if (draft.template === 'map') draft.data.header.sub = val;
+            });
+          }}
+          className="w-full rounded bg-neutral-950 border border-neutral-700 px-2 py-1.5 text-neutral-100"
+        />
+      </label>
+
+      <label className="block space-y-1">
+        <span className="text-neutral-300">{t.inspector.mapStamp}</span>
+        <input
+          type="text"
+          value={scene.data.stamp?.text ?? ''}
+          placeholder="GIẢ ĐỊNH"
+          onChange={(e) => {
+            const val = e.target.value;
+            updateScene(scene.id, (draft) => {
+              if (draft.template !== 'map') return;
+              if (!val.trim()) {
+                delete draft.data.stamp;
+              } else {
+                draft.data.stamp = { text: val, delay: draft.data.stamp?.delay ?? 1.5 };
+              }
+            });
+          }}
+          className="w-full rounded bg-neutral-950 border border-neutral-700 px-2 py-1.5 text-neutral-100"
+        />
+      </label>
+
+      <label className="block space-y-1">
+        <span className="text-neutral-300">{t.inspector.mapProjection}</span>
+        <select
+          value={scene.data.projection}
+          onChange={(e) => {
+            const val = e.target.value as 'mercator' | 'naturalEarth1' | 'equirectangular';
+            updateScene(scene.id, (draft) => {
+              if (draft.template === 'map') draft.data.projection = val;
+            });
+          }}
+          className="w-full rounded bg-neutral-950 border border-neutral-700 px-2 py-1.5 text-neutral-100"
+        >
+          <option value="mercator">Mercator</option>
+          <option value="naturalEarth1">Natural Earth</option>
+          <option value="equirectangular">Equirectangular</option>
+        </select>
+      </label>
+
+      {scene.data.regions.length > 0 && (
+        <div className="space-y-2 pt-2">
+          <div className="text-neutral-400 font-semibold">{t.inspector.mapRegions}</div>
+          {scene.data.regions.map((reg, idx) => (
+            <div
+              key={reg.id}
+              className="rounded border border-neutral-800 bg-neutral-950 p-2 space-y-1.5"
+            >
+              <div className="font-semibold text-neutral-200">{reg.label ?? reg.id}</div>
+              <div className="grid grid-cols-2 gap-1.5">
+                <select
+                  aria-label={t.inspector.revealMode}
+                  value={reg.reveal.mode}
+                  onChange={(e) => {
+                    const mode = e.target.value as 'sweep' | 'fade' | 'instant';
+                    updateScene(scene.id, (draft) => {
+                      if (draft.template === 'map' && draft.data.regions[idx]) {
+                        draft.data.regions[idx].reveal.mode = mode;
+                      }
+                    });
+                  }}
+                  className="rounded bg-neutral-900 border border-neutral-700 px-1.5 py-1 text-neutral-100"
+                >
+                  <option value="sweep">sweep</option>
+                  <option value="fade">fade</option>
+                  <option value="instant">instant</option>
+                </select>
+                <select
+                  aria-label={t.inspector.revealFrom}
+                  value={typeof reg.reveal.from === 'string' ? reg.reveal.from : 'east'}
+                  onChange={(e) => {
+                    const from = e.target.value as 'east' | 'west' | 'north' | 'south';
+                    updateScene(scene.id, (draft) => {
+                      if (draft.template === 'map' && draft.data.regions[idx]) {
+                        draft.data.regions[idx].reveal.from = from;
+                      }
+                    });
+                  }}
+                  className="rounded bg-neutral-900 border border-neutral-700 px-1.5 py-1 text-neutral-100"
+                >
+                  <option value="east">east</option>
+                  <option value="west">west</option>
+                  <option value="north">north</option>
+                  <option value="south">south</option>
+                </select>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function SplitFields({ scene, updateScene, lang }: SubProps<'split'>) {
+  const t = getMessages(lang);
+  return (
+    <div className="space-y-3 pt-3 border-t border-neutral-800">
+      <label className="block space-y-1">
+        <span className="text-neutral-300">{t.inspector.splitBanner}</span>
+        <input
+          type="text"
+          value={scene.data.banner ?? ''}
+          onChange={(e) => {
+            const val = e.target.value;
+            updateScene(scene.id, (draft) => {
+              if (draft.template === 'split') draft.data.banner = val;
+            });
+          }}
+          className="w-full rounded bg-neutral-950 border border-neutral-700 px-2 py-1.5 text-neutral-100"
+        />
+      </label>
+
+      {(['top', 'bottom'] as const).map((side) => {
+        const panel = scene.data[side];
+        return (
+          <div
+            key={side}
+            className="rounded border border-neutral-800 bg-neutral-950 p-2 space-y-2"
+          >
+            <div className="font-semibold text-neutral-200">
+              {side === 'top' ? t.inspector.splitTop : t.inspector.splitBottom}
+            </div>
+            <input
+              type="text"
+              aria-label={`${side} ${t.inspector.heading}`}
+              value={panel.heading}
+              onChange={(e) => {
+                const val = e.target.value;
+                updateScene(scene.id, (draft) => {
+                  if (draft.template === 'split') draft.data[side].heading = val;
+                });
+              }}
+              className="w-full rounded bg-neutral-900 border border-neutral-700 px-2 py-1 text-neutral-100"
+            />
+            <input
+              type="text"
+              aria-label={`${side} ${t.inspector.sub}`}
+              value={panel.sub}
+              onChange={(e) => {
+                const val = e.target.value;
+                updateScene(scene.id, (draft) => {
+                  if (draft.template === 'split') draft.data[side].sub = val;
+                });
+              }}
+              className="w-full rounded bg-neutral-900 border border-neutral-700 px-2 py-1 text-neutral-100"
+            />
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function StickmanFields({ scene, updateScene, lang }: SubProps<'stickman'>) {
+  const t = getMessages(lang);
+  return (
+    <div className="space-y-2.5 pt-3 border-t border-neutral-800">
+      <label className="block space-y-1">
+        <span className="text-neutral-300">{t.inspector.stickmanBg}</span>
+        <select
+          value={scene.data.background}
+          onChange={(e) => {
+            const val = e.target.value as 'map' | 'plain' | 'ref';
+            updateScene(scene.id, (draft) => {
+              if (draft.template === 'stickman') draft.data.background = val;
+            });
+          }}
+          className="w-full rounded bg-neutral-950 border border-neutral-700 px-2 py-1.5 text-neutral-100"
+        >
+          <option value="map">map</option>
+          <option value="plain">plain</option>
+          <option value="ref">ref</option>
+        </select>
+      </label>
+    </div>
+  );
+}
+
+function BigtextFields({ scene, updateScene, lang }: SubProps<'bigtext'>) {
+  const t = getMessages(lang);
+  return (
+    <div className="space-y-2.5 pt-3 border-t border-neutral-800">
+      <label className="block space-y-1">
+        <span className="text-neutral-300">{t.inspector.bigtextBackdrop}</span>
+        <input
+          type="text"
+          value={scene.data.backdrop}
+          onChange={(e) => {
+            const val = e.target.value;
+            updateScene(scene.id, (draft) => {
+              if (draft.template === 'bigtext') draft.data.backdrop = val;
+            });
+          }}
+          className="w-full rounded bg-neutral-950 border border-neutral-700 px-2 py-1.5 text-neutral-100"
+        />
+      </label>
+
+      <div className="space-y-1.5">
+        <span className="text-neutral-300">{t.inspector.bigtextLines}</span>
+        {scene.data.lines.map((line, idx) => (
+          <input
+            key={idx}
+            type="text"
+            value={line.text}
+            onChange={(e) => {
+              const val = e.target.value;
+              updateScene(scene.id, (draft) => {
+                if (draft.template === 'bigtext' && draft.data.lines[idx]) {
+                  draft.data.lines[idx].text = val;
+                }
+              });
+            }}
+            className="w-full rounded bg-neutral-950 border border-neutral-700 px-2 py-1.5 text-neutral-100"
+          />
+        ))}
+      </div>
+    </div>
+  );
+}

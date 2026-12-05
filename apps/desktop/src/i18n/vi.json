@@ -1,21 +1,88 @@
 {
   "app": {
     "name": "HistoMap Shorts",
-    "tagline": "Tạo video short bản đồ lịch sử 9:16 từ dữ liệu bằng code",
-    "milestone": "M1 · Core + Renderer",
-    "statusReady": "Xem trước mẫu Mông Cổ (1080×1920)"
+    "milestone": "M2 · Trình soạn",
+    "unsaved": "Chưa lưu",
+    "saved": "Đã lưu",
+    "autosaveFound": "Phát hiện bản tự lưu chưa lưu gần đây.",
+    "restoreAutosave": "Khôi phục",
+    "dismiss": "Bỏ qua"
+  },
+  "toolbar": {
+    "newProject": "Dự án mới",
+    "openHmproj": "Mở .hmproj",
+    "saveHmproj": "Lưu .hmproj",
+    "loadSample": "Mẫu Mông Cổ",
+    "undo": "Hoàn tác",
+    "redo": "Làm lại",
+    "projectTitle": "Tên dự án",
+    "issues": "Kiểm tra"
   },
   "nav": {
     "language": "Ngôn ngữ",
-    "vi": "Tiếng Việt",
-    "en": "English"
+    "vi": "VI",
+    "en": "EN"
+  },
+  "scenes": {
+    "title": "Danh sách cảnh",
+    "add": "+ Thêm cảnh",
+    "duplicate": "Nhân bản",
+    "delete": "Xóa",
+    "moveUp": "Lên",
+    "moveDown": "Xuống",
+    "template": "Mẫu",
+    "durationUnit": "s",
+    "templates": {
+      "map": "Bản đồ",
+      "split": "Chia đôi",
+      "stickman": "Stickman",
+      "bigtext": "Chữ lớn"
+    }
   },
   "preview": {
     "play": "Phát",
     "pause": "Tạm dừng",
     "safeArea": "Vùng an toàn",
-    "scenePrefix": "Cảnh",
-    "time": "Thời gian",
-    "illustrationNote": "Bản đồ minh họa dùng dữ liệu GeoJSON tối giản (Natural Earth)."
+    "halfRes": "1/2 độ phân giải",
+    "fps": "FPS",
+    "shortcuts": "Phím tắt: Space (Phát/Dừng), ←/→ (1 khung), J/K/L"
+  },
+  "inspector": {
+    "title": "Inspector",
+    "tabForm": "Biểu mẫu",
+    "tabJson": "JSON thô",
+    "applyJson": "Áp dụng JSON",
+    "jsonValid": "JSON hợp lệ",
+    "jsonInvalid": "Lỗi schema JSON",
+    "common": "Thuộc tính chung",
+    "duration": "Thời lượng (giây)",
+    "narration": "Lời đọc",
+    "caption": "Phụ đề hiển thị",
+    "isHypothetical": "Cảnh giả định (GIẢ ĐỊNH)",
+    "mapHeader": "Tiêu đề lớn",
+    "mapSub": "Tiêu đề phụ",
+    "mapStamp": "Tem đóng dấu",
+    "mapBasemap": "Bản đồ nền",
+    "mapProjection": "Phép chiếu",
+    "mapRegions": "Vùng tô màu",
+    "revealMode": "Kiểu hiện",
+    "revealFrom": "Hướng sweep",
+    "splitBanner": "Banner trên",
+    "splitTop": "Nửa trên",
+    "splitBottom": "Nửa dưới",
+    "theme": "Tông màu",
+    "heading": "Tiêu đề",
+    "sub": "Phụ đề",
+    "stickmanBg": "Nền cảnh",
+    "bigtextBackdrop": "Màu nền",
+    "bigtextLines": "Các dòng chữ"
+  },
+  "timeline": {
+    "title": "Timeline",
+    "total": "Tổng"
+  },
+  "validator": {
+    "noIssues": "Không có cảnh báo sử liệu hoặc thời lượng.",
+    "blocking": "Chặn xuất"
   }
 }
