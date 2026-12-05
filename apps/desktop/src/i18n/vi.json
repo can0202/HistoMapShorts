@@ -10,6 +10,7 @@
   },
   "toolbar": {
     "newProject": "Dự án mới",
+    "aiTopic": "Tạo từ AI",
     "openHmproj": "Mở .hmproj",
     "saveHmproj": "Lưu .hmproj",
     "loadSample": "Mẫu Mông Cổ",
@@ -101,15 +102,49 @@
     "includeVoice": "Kèm giọng đọc",
     "includeSubtitles": "Kèm phụ đề",
     "musicPath": "Nhạc nền (tùy chọn)",
-    "musicVolume": "Âm lượng nhạc"
+    "musicVolume": "Âm lượng nhạc",
+    "blockingTitle": "Còn sử liệu chưa kiểm chứng",
+    "overrideBlocking": "Xuất bằng mọi giá (đã hiểu rủi ro sử liệu)",
+    "downloadSources": "Tải sources.txt",
+    "suggestMeta": "Gợi ý tiêu đề/hashtag"
   },
   "settings": {
     "title": "Cài đặt",
+    "aiSection": "AI Kịch bản (Anthropic)",
+    "anthropicApiKey": "Anthropic API Key (lưu Keychain)",
+    "anthropicModel": "Model Claude",
     "ttsProvider": "Bộ đọc giọng (TTS)",
     "ttsEndpoint": "Địa chỉ server TTS",
     "ttsVoice": "Giọng đọc mặc định",
-    "ttsApiKey": "API key (chỉ giữ trong phiên nếu dùng cloud)",
+    "ttsApiKey": "API key (lưu Keychain nếu dùng cloud)",
     "apiKeyPlaceholder": "Để trống nếu chạy local miễn phí",
-    "ttsDisabled": "Tắt giọng đọc"
+    "ttsDisabled": "Tắt giọng đọc",
+    "copyDiagnostics": "Sao chép thông tin chẩn đoán",
+    "diagnosticsCopied": "Đã sao chép!"
+  },
+  "ai": {
+    "topicTitle": "Tạo kịch bản từ chủ đề (AI)",
+    "topicLabel": "Nhập chủ đề lịch sử hoặc What-if",
+    "topicPlaceholder": "Ví dụ: Nếu Mông Cổ không rút quân khỏi châu Âu năm 1241",
+    "generateBtn": "Sinh kịch bản",
+    "generating": "Đang xử lý...",
+    "missingKeyGuide": "Chưa có Anthropic API Key. Hãy mở Cài đặt để nhập key trước khi gọi AI."
+  },
+  "assistant": {
+    "tab": "Trợ lý",
+    "title": "Trợ lý sửa cảnh",
+    "placeholder": "Ví dụ: Rút ngắn cảnh này còn 4 giây, giọng kể kịch tính hơn...",
+    "reviseBtn": "Đề xuất chỉnh sửa",
+    "diffTitle": "Xem trước thay đổi (Diff)",
+    "apply": "Áp dụng",
+    "discard": "Bỏ qua"
+  },
+  "factcheck": {
+    "tab": "Sử liệu",
+    "title": "Kiểm chứng sử liệu",
+    "disputedTitle": "Cảnh báo vùng tranh chấp",
+    "empty": "Chưa có mốc sử liệu (Claim) nào trong dự án.",
+    "verified": "Đã kiểm chứng ✓",
+    "markVerified": "Đánh dấu đã kiểm chứng"
   }
 }
