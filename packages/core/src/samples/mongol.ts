@@ -117,13 +117,17 @@ export const MONGOL_SAMPLE_PROJECT: Project = {
         actors: [
           {
             id: 'marcher-1',
-            pose: 'walk',
-            x: 330,
+            kind: 'cavalry',
+            pose: 'gallop',
+            x: 420,
             y: 495,
-            height: 70,
+            height: 82,
             color: '#2b1d0a',
-            flip: false,
-            track: [],
+            flip: true,
+            track: [
+              { t: 0, value: { x: 430, y: 495, pose: 'gallop', flip: true }, ease: 'linear' },
+              { t: 5.5, value: { x: 280, y: 495, pose: 'gallop', flip: true }, ease: 'inOut' },
+            ],
           },
         ],
         camera: [{ t: 0, value: { center: [16, 48.5], zoom: 1 }, ease: 'linear' }],
@@ -135,6 +139,7 @@ export const MONGOL_SAMPLE_PROJECT: Project = {
       template: 'split',
       start: 6,
       duration: 7,
+      transitionIn: { type: 'slide', duration: 0.45 },
       narration: {
         text: 'Đại hãn Ogedei qua đời, họ rút quân. Nhưng nếu họ ở lại thì sao?',
         claims: [
@@ -170,6 +175,7 @@ export const MONGOL_SAMPLE_PROJECT: Project = {
           actors: [
             {
               id: 'top-pusher',
+              kind: 'stickman',
               pose: 'push',
               x: 70,
               y: 0,
@@ -199,6 +205,7 @@ export const MONGOL_SAMPLE_PROJECT: Project = {
           actors: [
             {
               id: 'bot-pusher-1',
+              kind: 'stickman',
               pose: 'push',
               x: 70,
               y: 0,
@@ -209,6 +216,7 @@ export const MONGOL_SAMPLE_PROJECT: Project = {
             },
             {
               id: 'bot-pusher-2',
+              kind: 'stickman',
               pose: 'push',
               x: 28,
               y: 0,
@@ -230,6 +238,7 @@ export const MONGOL_SAMPLE_PROJECT: Project = {
       template: 'map',
       start: 13,
       duration: 7,
+      transitionIn: { type: 'zoom', duration: 0.5 },
       narration: {
         text: 'Giả định: Hungary sụp đổ, và bản đồ châu Âu bị vẽ lại hoàn toàn.',
         claims: [],
@@ -306,13 +315,17 @@ export const MONGOL_SAMPLE_PROJECT: Project = {
         actors: [
           {
             id: 'marcher-2',
-            pose: 'walk',
-            x: 125,
+            kind: 'cavalry',
+            pose: 'gallop',
+            x: 260,
             y: 495,
-            height: 70,
+            height: 82,
             color: '#2b1d0a',
-            flip: false,
-            track: [],
+            flip: true,
+            track: [
+              { t: 0, value: { x: 280, y: 495, pose: 'gallop', flip: true }, ease: 'linear' },
+              { t: 5.5, value: { x: 110, y: 495, pose: 'gallop', flip: true }, ease: 'inOut' },
+            ],
           },
         ],
         camera: [{ t: 0, value: { center: [16, 48.5], zoom: 1 }, ease: 'linear' }],

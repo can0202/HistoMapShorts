@@ -60,13 +60,22 @@ function extractCoordinates(coords: unknown, out: LonLat[]): void {
 }
 
 function collectSceneLonLats(scene: Scene): LonLat[] {
-  if (scene.template !== 'map') return [];
+  if (scene.template !== 'map' && scene.template !== 'terra') return [];
   const pts: LonLat[] = [];
-  for (const marker of scene.data.markers) {
-    pts.push(marker.lonlat);
-  }
-  for (const arrow of scene.data.arrows) {
-    pts.push(...arrow.path);
+  if (scene.template === 'map') {
+    for (const marker of scene.data.markers) {
+      pts.push(marker.lonlat);
+    }
+    for (const arrow of scene.data.arrows) {
+      pts.push(...arrow.path);
+    }
+  } else {
+    for (const corridor of scene.data.corridors) {
+      pts.push(...corridor.path);
+    }
+    for (const callout of scene.data.callouts) {
+      pts.push(callout.lonlat);
+    }
   }
   for (const region of scene.data.regions) {
     if ('coordinates' in region.geometry) {

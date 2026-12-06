@@ -231,12 +231,25 @@ pub struct MusicInput {
 }
 
 #[tauri::command]
-pub fn save_cached_audio(
-    app: AppHandle,
-    cache_key: String,
-    ext: String,
-    request: Request<'_>,
-) -> Result<String, String> {
+pub fn save_cached_audio(app: AppHandle, request: Request<'_>) -> Result<String, String> {
+    let cache_key = request
+        .headers()
+        .get("x-cache-key")
+        .and_then(|v| v.to_str().ok())
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .ok_or_else(|| "Missing x-cache-key header.".to_string())?
+        .to_string();
+
+    let ext = request
+        .headers()
+        .get("x-ext")
+        .and_then(|v| v.to_str().ok())
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .unwrap_or("wav")
+        .to_string();
+
     if !cache_key
         .chars()
         .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')

@@ -1,6 +1,13 @@
 import { createHash } from 'node:crypto';
 import { createCanvas } from '@napi-rs/canvas';
-import { EXPORT_H, EXPORT_W, MONGOL_SAMPLE_PROJECT, type Project } from '@histomap/core';
+import {
+  DIORAMA_SAMPLE_PROJECT,
+  EXPORT_H,
+  EXPORT_W,
+  MONGOL_SAMPLE_PROJECT,
+  TERRA_SAMPLE_PROJECT,
+  type Project,
+} from '@histomap/core';
 import { describe, expect, it } from 'vitest';
 import { renderFrame, type CanvasLike } from './index.js';
 
@@ -51,12 +58,24 @@ describe('@histomap/renderer deterministic renderFrame', () => {
             actors: [
               {
                 id: 'a1',
+                kind: 'stickman',
                 pose: 'point',
                 x: 220,
                 y: 660,
                 height: 90,
                 color: '#2b1d0a',
                 flip: false,
+                track: [],
+              },
+              {
+                id: 'a2',
+                kind: 'cavalry',
+                pose: 'gallop',
+                x: 360,
+                y: 660,
+                height: 96,
+                color: '#2b1d0a',
+                flip: true,
                 track: [],
               },
             ],
@@ -88,5 +107,49 @@ describe('@histomap/renderer deterministic renderFrame', () => {
     expect(hStickman).toHaveLength(64);
     expect(hBigtext).toHaveLength(64);
     expect(hStickman).not.toBe(hBigtext);
+  });
+
+  it('renders horse/cavalry actors and smooth cross-scene transitions deterministically', () => {
+    const transProject: Project = {
+      ...MONGOL_SAMPLE_PROJECT,
+      scenes: MONGOL_SAMPLE_PROJECT.scenes.map((s, idx) =>
+        idx === 1
+          ? { ...s, transitionIn: { type: 'slide' as const, duration: 0.5 } }
+          : idx === 2
+            ? { ...s, transitionIn: { type: 'zoom' as const, duration: 0.5 } }
+            : s,
+      ),
+    };
+
+    const hMidSlide = hashRenderedFrame(transProject, 6.25);
+    const hMidSlideRepeat = hashRenderedFrame(transProject, 6.25);
+    const hMidZoom = hashRenderedFrame(transProject, 13.25);
+    const hAfterZoom = hashRenderedFrame(transProject, 14.0);
+
+    expect(hMidSlide).toBe(hMidSlideRepeat);
+    expect(hMidSlide).not.toBe(hMidZoom);
+    expect(hMidZoom).not.toBe(hAfterZoom);
+  });
+
+  it('renders Terra & Time and Nguyen Van Ke diorama templates deterministically', () => {
+    const hTerra1 = hashRenderedFrame(TERRA_SAMPLE_PROJECT, 2.5);
+    const hTerra2 = hashRenderedFrame(TERRA_SAMPLE_PROJECT, 2.5);
+    const hDiorama = hashRenderedFrame(DIORAMA_SAMPLE_PROJECT, 2.5);
+
+    expect(hTerra1).toBe(hTerra2);
+    expect(hTerra1).toHaveLength(64);
+    expect(hDiorama).toHaveLength(64);
+    expect(hTerra1).not.toBe(hDiorama);
+  });
+
+  it('renders continuous Terra-to-Terra camera fly-to transition deterministically', () => {
+    const hBefore = hashRenderedFrame(TERRA_SAMPLE_PROJECT, 5.9);
+    const hMidFly1 = hashRenderedFrame(TERRA_SAMPLE_PROJECT, 6.22);
+    const hMidFly2 = hashRenderedFrame(TERRA_SAMPLE_PROJECT, 6.22);
+    const hAfter = hashRenderedFrame(TERRA_SAMPLE_PROJECT, 7.0);
+
+    expect(hMidFly1).toBe(hMidFly2);
+    expect(hMidFly1).not.toBe(hBefore);
+    expect(hMidFly1).not.toBe(hAfter);
   });
 });

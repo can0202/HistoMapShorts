@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { AnthropicScriptProvider } from '@histomap/providers';
+import type { PreferredScriptTemplate } from '@histomap/providers';
 import { getMessages } from '../../i18n/index.js';
 import { useEditorStore } from '../../store/editorStore.js';
 import { useSettingsStore } from '../../store/settingsStore.js';
+import { resolveConfiguredScriptProvider } from '../assistant/scriptProviderFactory.js';
 
 interface TopicDialogProps {
   open: boolean;
@@ -12,31 +13,33 @@ interface TopicDialogProps {
 export function TopicDialog({ open, onClose }: TopicDialogProps) {
   const lang = useEditorStore((s) => s.lang);
   const loadProject = useEditorStore((s) => s.loadProject);
-  const anthropicApiKey = useSettingsStore((s) => s.anthropicApiKey);
-  const anthropicModel = useSettingsStore((s) => s.anthropicModel);
+  const settings = useSettingsStore();
 
   const [topic, setTopic] = useState('');
+  const [preferredTemplate, setPreferredTemplate] = useState<PreferredScriptTemplate>('auto');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const t = getMessages(lang);
 
   if (!open) return null;
 
+  const resolved = resolveConfiguredScriptProvider(settings);
+  const missingGuide = resolved.missingKey ? t.ai[resolved.missingKey] : null;
+
   const handleGenerate = async () => {
     if (!topic.trim()) return;
-    if (!anthropicApiKey.trim()) {
-      setError(t.ai.missingKeyGuide);
+    if (!resolved.provider) {
+      setError(missingGuide ?? t.ai.missingKeyGuide);
       return;
     }
 
     setError(null);
     setLoading(true);
     try {
-      const provider = new AnthropicScriptProvider({
-        apiKey: anthropicApiKey,
-        model: anthropicModel,
+      const generated = await resolved.provider.generateScript(topic.trim(), {
+        lang,
+        preferredTemplate,
       });
-      const generated = await provider.generateScript(topic.trim(), { lang });
       loadProject(generated, false);
       setTopic('');
       onClose();
@@ -56,7 +59,10 @@ export function TopicDialog({ open, onClose }: TopicDialogProps) {
     >
       <div className="w-full max-w-md rounded-xl border border-neutral-700 bg-neutral-900 p-5 space-y-4 shadow-2xl text-xs">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-bold text-neutral-100">{t.ai.topicTitle}</h2>
+          <div>
+            <h2 className="text-sm font-bold text-neutral-100">{t.ai.topicTitle}</h2>
+            <div className="text-[11px] text-neutral-400 mt-0.5">{resolved.label}</div>
+          </div>
           <button
             type="button"
             disabled={loading}
@@ -67,9 +73,9 @@ export function TopicDialog({ open, onClose }: TopicDialogProps) {
           </button>
         </div>
 
-        {!anthropicApiKey.trim() && (
+        {missingGuide && (
           <div className="rounded border border-amber-700/60 bg-amber-950/40 p-2.5 text-amber-200">
-            {t.ai.missingKeyGuide}
+            {missingGuide}
           </div>
         )}
 
@@ -85,6 +91,23 @@ export function TopicDialog({ open, onClose }: TopicDialogProps) {
             }}
             className="w-full rounded bg-neutral-950 border border-neutral-700 p-2 text-neutral-100 resize-none"
           />
+        </label>
+
+        <label className="block space-y-1">
+          <span className="text-neutral-300">{t.ai.preferredTemplate}</span>
+          <select
+            disabled={loading}
+            value={preferredTemplate}
+            onChange={(e) => {
+              setPreferredTemplate(e.target.value as PreferredScriptTemplate);
+            }}
+            className="w-full rounded bg-neutral-950 border border-neutral-700 px-2.5 py-1.5 text-neutral-100"
+          >
+            <option value="auto">{t.ai.templates.auto}</option>
+            <option value="terra">{t.ai.templates.terra}</option>
+            <option value="diorama">{t.ai.templates.diorama}</option>
+            <option value="map">{t.ai.templates.map}</option>
+          </select>
         </label>
 
         {error && (

@@ -20,7 +20,7 @@
       }
     ],
     "security": {
-      "csp": "default-src 'self'; connect-src 'self' https://api.anthropic.com https://api.vieneu.io http://127.0.0.1:* http://localhost:*; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; script-src 'self';"
+      "csp": "default-src 'self'; connect-src 'self' https://api.anthropic.com https://generativelanguage.googleapis.com https://api.vieneu.io http://127.0.0.1:* http://localhost:*; img-src 'self' data: blob:; media-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; script-src 'self';"
     }
   },
   "bundle": {

@@ -1,5 +1,11 @@
 import { useEffect, useState } from 'react';
-import { SceneSchema, type Scene } from '@histomap/core';
+import {
+  SceneSchema,
+  type Actor,
+  type ActorKind,
+  type ActorPose,
+  type Scene,
+} from '@histomap/core';
 import { getMessages } from '../../i18n/index.js';
 import { useEditorStore } from '../../store/editorStore.js';
 import { AssistantPanel } from '../assistant/AssistantPanel.js';
@@ -205,6 +211,54 @@ export function InspectorPanel() {
               />
               <span>{t.inspector.isHypothetical}</span>
             </label>
+
+            <div className="grid grid-cols-[1fr_92px] gap-2">
+              <label className="block space-y-1">
+                <span className="text-neutral-300">{t.inspector.transitionType}</span>
+                <select
+                  aria-label={t.inspector.transitionType}
+                  value={scene.transitionIn?.type ?? 'cut'}
+                  onChange={(e) => {
+                    const type = e.target.value as 'cut' | 'fade' | 'wipe' | 'slide' | 'zoom';
+                    updateScene(scene.id, (draft) => {
+                      if (type === 'cut') {
+                        draft.transitionIn = { type: 'cut', duration: 0 };
+                      } else {
+                        const prevDur = draft.transitionIn?.duration ?? 0;
+                        draft.transitionIn = { type, duration: prevDur > 0 ? prevDur : 0.45 };
+                      }
+                    });
+                  }}
+                  className="w-full rounded bg-neutral-950 border border-neutral-700 px-2 py-1.5 text-neutral-100"
+                >
+                  <option value="cut">{t.inspector.transitions.cut}</option>
+                  <option value="fade">{t.inspector.transitions.fade}</option>
+                  <option value="slide">{t.inspector.transitions.slide}</option>
+                  <option value="wipe">{t.inspector.transitions.wipe}</option>
+                  <option value="zoom">{t.inspector.transitions.zoom}</option>
+                </select>
+              </label>
+
+              <label className="block space-y-1">
+                <span className="text-neutral-300">{t.inspector.transitionDuration}</span>
+                <input
+                  type="number"
+                  min={0}
+                  max={2}
+                  step={0.05}
+                  disabled={!scene.transitionIn || scene.transitionIn.type === 'cut'}
+                  value={scene.transitionIn?.duration ?? 0}
+                  onChange={(e) => {
+                    const dur = Math.max(0, Math.min(2, Number(e.target.value) || 0));
+                    updateScene(scene.id, (draft) => {
+                      const type = draft.transitionIn?.type ?? 'fade';
+                      draft.transitionIn = { type, duration: dur };
+                    });
+                  }}
+                  className="w-full rounded bg-neutral-950 border border-neutral-700 px-2 py-1.5 text-neutral-100 disabled:opacity-40"
+                />
+              </label>
+            </div>
           </div>
 
           {/* Template-specific fields */}
@@ -219,6 +273,12 @@ export function InspectorPanel() {
           )}
           {scene.template === 'bigtext' && (
             <BigtextFields scene={scene} updateScene={updateScene} lang={lang} />
+          )}
+          {scene.template === 'terra' && (
+            <TerraFields scene={scene} updateScene={updateScene} lang={lang} />
+          )}
+          {scene.template === 'diorama' && (
+            <DioramaFields scene={scene} updateScene={updateScene} lang={lang} />
           )}
         </div>
       )}
@@ -376,6 +436,20 @@ function MapFields({ scene, updateScene, lang }: SubProps<'map'>) {
           ))}
         </div>
       )}
+
+      <ActorListEditor
+        actors={scene.data.actors}
+        lang={lang}
+        defaultY={495}
+        defaultColor="#2b1d0a"
+        onChange={(updater) => {
+          updateScene(scene.id, (draft) => {
+            if (draft.template === 'map') {
+              updater(draft.data.actors);
+            }
+          });
+        }}
+      />
     </div>
   );
 }
@@ -461,6 +535,164 @@ function StickmanFields({ scene, updateScene, lang }: SubProps<'stickman'>) {
           <option value="ref">ref</option>
         </select>
       </label>
+
+      <ActorListEditor
+        actors={scene.data.actors}
+        lang={lang}
+        defaultY={660}
+        defaultColor={scene.data.background === 'map' ? '#2b1d0a' : '#f5f0e6'}
+        onChange={(updater) => {
+          updateScene(scene.id, (draft) => {
+            if (draft.template === 'stickman') {
+              updater(draft.data.actors);
+            }
+          });
+        }}
+      />
+    </div>
+  );
+}
+
+const ACTOR_POSES: readonly ActorPose[] = [
+  'walk',
+  'gallop',
+  'run',
+  'push',
+  'point',
+  'idle',
+  'fall',
+];
+
+function ActorListEditor({
+  actors,
+  lang,
+  defaultY,
+  defaultColor,
+  onChange,
+}: {
+  actors: readonly Actor[];
+  lang: 'vi' | 'en';
+  defaultY: number;
+  defaultColor: string;
+  onChange: (updater: (actors: Actor[]) => void) => void;
+}) {
+  const t = getMessages(lang);
+  const addActor = (kind: ActorKind) => {
+    onChange((list) => {
+      list.push({
+        id: `actor-${String(Date.now()).slice(-5)}`,
+        kind,
+        pose: kind === 'stickman' ? 'walk' : 'gallop',
+        x: 270,
+        y: defaultY,
+        height: kind === 'stickman' ? 76 : 86,
+        color: defaultColor,
+        flip: false,
+        track: [],
+      });
+    });
+  };
+
+  return (
+    <div className="space-y-2 pt-2 border-t border-neutral-800/80">
+      <div className="flex items-center justify-between gap-1">
+        <span className="text-neutral-400 font-semibold">
+          {t.inspector.actors} ({actors.length})
+        </span>
+        <div className="flex gap-1">
+          <button
+            type="button"
+            onClick={() => {
+              addActor('cavalry');
+            }}
+            className="rounded bg-amber-500/20 border border-amber-500/40 px-1.5 py-0.5 text-[10px] font-bold text-amber-300 hover:bg-amber-500/30"
+          >
+            {t.inspector.addCavalry}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              addActor('stickman');
+            }}
+            className="rounded bg-neutral-800 border border-neutral-700 px-1.5 py-0.5 text-[10px] font-semibold text-neutral-200 hover:bg-neutral-700"
+          >
+            {t.inspector.addStickman}
+          </button>
+        </div>
+      </div>
+
+      {actors.map((actor, idx) => (
+        <div
+          key={actor.id}
+          className="rounded border border-neutral-800 bg-neutral-950 p-2 space-y-1.5"
+        >
+          <div className="flex items-center justify-between gap-1">
+            <span className="font-mono text-[11px] text-neutral-300 truncate">{actor.id}</span>
+            <button
+              type="button"
+              onClick={() => {
+                onChange((list) => {
+                  list.splice(idx, 1);
+                });
+              }}
+              className="rounded px-1.5 py-0.5 text-[10px] text-red-300 hover:bg-red-950/60"
+            >
+              ×
+            </button>
+          </div>
+          <div className="grid grid-cols-2 gap-1.5">
+            <select
+              aria-label={t.inspector.actorKind}
+              value={actor.kind}
+              onChange={(e) => {
+                const kind = e.target.value as ActorKind;
+                onChange((list) => {
+                  const target = list[idx];
+                  if (target) target.kind = kind;
+                });
+              }}
+              className="rounded bg-neutral-900 border border-neutral-700 px-1.5 py-1 text-neutral-100"
+            >
+              <option value="stickman">{t.inspector.actorKinds.stickman}</option>
+              <option value="cavalry">{t.inspector.actorKinds.cavalry}</option>
+              <option value="horse">{t.inspector.actorKinds.horse}</option>
+            </select>
+            <select
+              aria-label={t.inspector.actorPose}
+              value={actor.pose}
+              onChange={(e) => {
+                const pose = e.target.value as ActorPose;
+                onChange((list) => {
+                  const target = list[idx];
+                  if (target) target.pose = pose;
+                });
+              }}
+              className="rounded bg-neutral-900 border border-neutral-700 px-1.5 py-1 text-neutral-100"
+            >
+              {ACTOR_POSES.map((p) => (
+                <option key={p} value={p}>
+                  {p}
+                </option>
+              ))}
+            </select>
+          </div>
+          <label className="flex items-center gap-2 text-neutral-300 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={actor.flip}
+              onChange={(e) => {
+                const flip = e.target.checked;
+                onChange((list) => {
+                  const target = list[idx];
+                  if (target) target.flip = flip;
+                });
+              }}
+              className="accent-amber-500"
+            />
+            <span>{t.inspector.actorFlip}</span>
+          </label>
+        </div>
+      ))}
     </div>
   );
 }
@@ -503,6 +735,145 @@ function BigtextFields({ scene, updateScene, lang }: SubProps<'bigtext'>) {
           />
         ))}
       </div>
+    </div>
+  );
+}
+
+function TerraFields({ scene, updateScene, lang }: SubProps<'terra'>) {
+  const t = getMessages(lang);
+  return (
+    <div className="space-y-2.5 pt-3 border-t border-neutral-800">
+      <label className="block space-y-1">
+        <span className="text-neutral-300">{t.inspector.terraTerrain}</span>
+        <select
+          value={scene.data.terrainStyle}
+          onChange={(e) => {
+            const val = e.target.value as 'slate' | 'olive' | 'desert';
+            updateScene(scene.id, (draft) => {
+              if (draft.template === 'terra') draft.data.terrainStyle = val;
+            });
+          }}
+          className="w-full rounded bg-neutral-950 border border-neutral-700 px-2 py-1.5 text-neutral-100"
+        >
+          <option value="slate">Slate (Terra Dark)</option>
+          <option value="olive">Olive Stone</option>
+          <option value="desert">Desert Khaki</option>
+        </select>
+      </label>
+
+      {scene.data.hookLines.map((line, idx) => (
+        <label key={idx} className="block space-y-1">
+          <span className="text-neutral-300">
+            {t.inspector.terraHook} #{idx + 1}
+          </span>
+          <input
+            type="text"
+            value={line.text}
+            onChange={(e) => {
+              const val = e.target.value;
+              updateScene(scene.id, (draft) => {
+                if (draft.template === 'terra' && draft.data.hookLines[idx]) {
+                  draft.data.hookLines[idx].text = val;
+                }
+              });
+            }}
+            className="w-full rounded bg-neutral-950 border border-neutral-700 px-2 py-1.5 text-neutral-100"
+          />
+        </label>
+      ))}
+
+      {scene.data.counter && (
+        <label className="block space-y-1">
+          <span className="text-neutral-300">{t.inspector.terraCounter}</span>
+          <input
+            type="number"
+            value={scene.data.counter.to}
+            onChange={(e) => {
+              const val = Number(e.target.value) || 0;
+              updateScene(scene.id, (draft) => {
+                if (draft.template === 'terra' && draft.data.counter) {
+                  draft.data.counter.to = val;
+                }
+              });
+            }}
+            className="w-full rounded bg-neutral-950 border border-neutral-700 px-2 py-1.5 text-neutral-100"
+          />
+        </label>
+      )}
+    </div>
+  );
+}
+
+function DioramaFields({ scene, updateScene, lang }: SubProps<'diorama'>) {
+  const t = getMessages(lang);
+  return (
+    <div className="space-y-2.5 pt-3 border-t border-neutral-800">
+      <label className="block space-y-1">
+        <span className="text-neutral-300">{t.inspector.dioramaBackdrop}</span>
+        <select
+          value={scene.data.backdrop}
+          onChange={(e) => {
+            const val = e.target.value as 'meadow' | 'twilight' | 'blueprint_grid';
+            updateScene(scene.id, (draft) => {
+              if (draft.template === 'diorama') draft.data.backdrop = val;
+            });
+          }}
+          className="w-full rounded bg-neutral-950 border border-neutral-700 px-2 py-1.5 text-neutral-100"
+        >
+          <option value="meadow">Meadow (Pastel Sky)</option>
+          <option value="twilight">Twilight Battlefield</option>
+          <option value="blueprint_grid">Tech Blueprint Grid</option>
+        </select>
+      </label>
+
+      <label className="block space-y-1">
+        <span className="text-neutral-300">{t.inspector.dioramaStamp}</span>
+        <input
+          type="text"
+          value={scene.data.stamp?.text ?? ''}
+          placeholder="CÓ THẬT"
+          onChange={(e) => {
+            const val = e.target.value;
+            updateScene(scene.id, (draft) => {
+              if (draft.template !== 'diorama') return;
+              if (!val.trim()) {
+                delete draft.data.stamp;
+              } else {
+                draft.data.stamp = {
+                  text: val,
+                  color: draft.data.stamp?.color ?? '#e11d38',
+                  start: draft.data.stamp?.start ?? 0.6,
+                };
+              }
+            });
+          }}
+          className="w-full rounded bg-neutral-950 border border-neutral-700 px-2 py-1.5 text-neutral-100"
+        />
+      </label>
+
+      {scene.data.punchSubtitle && (
+        <label className="block space-y-1">
+          <span className="text-neutral-300">{t.inspector.dioramaSubtitle}</span>
+          <input
+            type="text"
+            value={scene.data.punchSubtitle.words.map((w) => w.text).join(' ')}
+            onChange={(e) => {
+              const tokens = e.target.value.split(/\s+/).filter(Boolean);
+              updateScene(scene.id, (draft) => {
+                if (draft.template === 'diorama') {
+                  draft.data.punchSubtitle = {
+                    words: tokens.map((word, i) => ({
+                      text: word,
+                      highlight: i % 2 === 1,
+                    })),
+                  };
+                }
+              });
+            }}
+            className="w-full rounded bg-neutral-950 border border-neutral-700 px-2 py-1.5 text-neutral-100"
+          />
+        </label>
+      )}
     </div>
   );
 }

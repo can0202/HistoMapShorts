@@ -8,7 +8,7 @@ import {
   type SplitTemplateData,
 } from '@histomap/core';
 import type { CanvasLike } from '../canvas.js';
-import { drawLine, drawStickman } from '../rig/stickman.js';
+import { drawActor, drawLine } from '../rig/stickman.js';
 import { drawText } from '../text.js';
 import type { RenderEnv, TemplateModule } from './types.js';
 
@@ -118,7 +118,8 @@ function drawPanel(
 
   panel.actors.forEach((actor, idx) => {
     const offsetX = idx === 0 ? u : u - 42 * idx;
-    drawStickman(ctx, {
+    drawActor(ctx, {
+      kind: actor.kind,
       x: offsetX,
       y: 0,
       height: actor.height,

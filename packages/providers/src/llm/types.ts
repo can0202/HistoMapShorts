@@ -1,7 +1,10 @@
 import type { AppLang, Project, Scene } from '@histomap/core';
 
+export type PreferredScriptTemplate = 'auto' | 'terra' | 'diorama' | 'map';
+
 export interface ScriptGenerateOptions {
   lang?: AppLang;
+  preferredTemplate?: PreferredScriptTemplate;
   signal?: AbortSignal;
   timeoutMs?: number;
 }

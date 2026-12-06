@@ -10,7 +10,9 @@ import {
 import { renderFrame, type CanvasLike } from '@histomap/renderer';
 import { getMessages } from '../../i18n/index.js';
 import { useEditorStore } from '../../store/editorStore.js';
+import { useSettingsStore } from '../../store/settingsStore.js';
 import { MapPolygonOverlay } from './MapPolygonOverlay.js';
+import { usePreviewAudio } from './usePreviewAudio.js';
 
 declare global {
   interface Window {
@@ -25,7 +27,15 @@ export function PreviewStage() {
   const playbackRate = useEditorStore((s) => s.playbackRate);
   const showSafeArea = useEditorStore((s) => s.showSafeArea);
   const halfRes = useEditorStore((s) => s.halfResolutionPreview);
+  const previewAudioEnabled = useEditorStore((s) => s.previewAudioEnabled);
+  const previewMusicUrl = useEditorStore((s) => s.previewMusicUrl);
+  const previewMusicName = useEditorStore((s) => s.previewMusicName);
   const lang = useEditorStore((s) => s.lang);
+
+  const ttsProvider = useSettingsStore((s) => s.ttsProvider);
+  const ttsBaseUrl = useSettingsStore((s) => s.ttsBaseUrl);
+  const ttsVoice = useSettingsStore((s) => s.ttsVoice);
+  const ttsApiKey = useSettingsStore((s) => s.ttsApiKey);
 
   const setCurrentTime = useEditorStore((s) => s.setCurrentTime);
   const setPlaying = useEditorStore((s) => s.setPlaying);
@@ -33,8 +43,11 @@ export function PreviewStage() {
   const setPlaybackRate = useEditorStore((s) => s.setPlaybackRate);
   const toggleSafeArea = useEditorStore((s) => s.toggleSafeArea);
   const toggleHalfResolution = useEditorStore((s) => s.toggleHalfResolution);
+  const togglePreviewAudio = useEditorStore((s) => s.togglePreviewAudio);
+  const setPreviewMusic = useEditorStore((s) => s.setPreviewMusic);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const musicInputRef = useRef<HTMLInputElement | null>(null);
   const [actualFps, setActualFps] = useState<number>(0);
   const [editRegions, setEditRegions] = useState<boolean>(false);
   const totalDuration = getProjectDuration(project);
@@ -42,6 +55,20 @@ export function PreviewStage() {
   const activeScene =
     project.scenes.find((s) => currentTime >= s.start && currentTime < s.start + s.duration) ??
     project.scenes[0];
+
+  const { voiceSource } = usePreviewAudio({
+    activeScene,
+    currentTime,
+    isPlaying,
+    playbackRate,
+    enabled: previewAudioEnabled,
+    lang: project.meta.lang,
+    ttsProvider,
+    ttsBaseUrl,
+    ttsVoice,
+    ttsApiKey,
+    musicUrl: previewMusicUrl,
+  });
 
   const canvasW = halfRes ? LOGICAL_W : EXPORT_W;
   const canvasH = halfRes ? LOGICAL_H : EXPORT_H;
@@ -154,6 +181,52 @@ export function PreviewStage() {
           </button>
           <button
             type="button"
+            onClick={togglePreviewAudio}
+            className={`rounded px-2 py-1 text-xs font-semibold border transition-colors ${
+              previewAudioEnabled
+                ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500'
+                : 'bg-neutral-900 text-neutral-400 border-neutral-700 hover:bg-neutral-800'
+            }`}
+          >
+            {previewAudioEnabled ? t.preview.audioOn : t.preview.audioOff}
+          </button>
+          <input
+            ref={musicInputRef}
+            type="file"
+            accept="audio/*"
+            className="hidden"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) {
+                setPreviewMusic(URL.createObjectURL(file), file.name);
+              }
+              e.target.value = '';
+            }}
+          />
+          {previewMusicUrl ? (
+            <button
+              type="button"
+              onClick={() => {
+                setPreviewMusic(null, null);
+              }}
+              title={previewMusicName ?? t.preview.clearMusic}
+              className="rounded px-2 py-1 text-xs font-semibold border bg-sky-500/20 text-sky-300 border-sky-500 max-w-28 truncate"
+            >
+              ♪ {previewMusicName ?? t.preview.clearMusic} ×
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                musicInputRef.current?.click();
+              }}
+              className="rounded px-2 py-1 text-xs font-semibold border bg-neutral-900 text-neutral-300 border-neutral-700 hover:bg-neutral-800"
+            >
+              {t.preview.pickMusic}
+            </button>
+          )}
+          <button
+            type="button"
             onClick={toggleHalfResolution}
             className={`rounded px-2 py-1 text-xs font-semibold border transition-colors ${
               halfRes
@@ -230,6 +303,15 @@ export function PreviewStage() {
         </div>
         <p className="text-[11px] text-center text-neutral-500">
           {t.preview.shortcuts} ({playbackRate}x)
+          {voiceSource === 'tts'
+            ? ` · ${t.preview.voiceTts} (${ttsProvider})`
+            : voiceSource === 'loading'
+              ? ` · ${t.preview.voiceLoading}`
+              : voiceSource === 'browser'
+                ? ` · ${t.preview.voiceBrowser}`
+                : voiceSource === 'no-vi-voice'
+                  ? ` · ${t.preview.voiceNoVi}`
+                  : ''}
         </p>
       </div>
     </section>

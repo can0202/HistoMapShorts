@@ -5,6 +5,7 @@ import {
   clamp01,
   evaluateKeyframes,
   lerp,
+  lerpZoom,
   type LonLat,
   type MapTemplateData,
 } from '@histomap/core';
@@ -18,7 +19,7 @@ import {
   type GeoProjection,
 } from 'd3-geo';
 import { createSeededRng, type CanvasLike } from '../canvas.js';
-import { drawLine, drawStickman } from '../rig/stickman.js';
+import { drawActor, drawLine } from '../rig/stickman.js';
 import { drawText } from '../text.js';
 import type { RenderEnv, TemplateModule } from './types.js';
 
@@ -180,28 +181,55 @@ function applySkinBackdrop(ctx: CanvasLike, skin: RenderEnv['mapSkin']): void {
   }
 }
 
+export function evaluateMapSceneCamera(
+  data: MapTemplateData,
+  localT: number,
+): { center: LonLat; zoom: number } {
+  return evaluateKeyframes(
+    data.camera,
+    localT,
+    (a, b, k) => ({
+      center: [lerp(a.center[0], b.center[0], k), lerp(a.center[1], b.center[1], k)] as LonLat,
+      zoom: lerpZoom(a.zoom, b.zoom, k),
+    }),
+    { center: [16, 48.5] as LonLat, zoom: 1 },
+  );
+}
+
 export const mapTemplate: TemplateModule<MapTemplateData> = {
   draw(ctx, data, localT, env) {
-    applySkinBackdrop(ctx, env.mapSkin);
+    const layerMode = env.layerMode ?? 'full';
+    const overlayAlpha = env.overlayAlpha ?? 1;
 
-    const cam = evaluateKeyframes(
-      data.camera,
-      localT,
-      (a, b, k) => ({
-        center: [lerp(a.center[0], b.center[0], k), lerp(a.center[1], b.center[1], k)] as LonLat,
-        zoom: lerp(a.zoom, b.zoom, k),
-      }),
-      { center: [16, 48.5] as LonLat, zoom: 1 },
-    );
-
+    const cam = env.cameraOverride ?? evaluateMapSceneCamera(data, localT);
     const { projection, landPaths } = getCachedProjection(data, cam.center, cam.zoom);
 
-    // Base landmass
+    if (layerMode !== 'overlays') {
+      applySkinBackdrop(ctx, env.mapSkin);
+
+      // Base landmass
+      drawLandPath(ctx, landPaths);
+      ctx.fillStyle =
+        env.mapSkin === 'parchment' ? '#efe0b8' : env.mapSkin === 'dark' ? '#323a46' : '#1d4e89';
+      ctx.fill();
+    }
+
+    if (layerMode === 'base') {
+      drawLandPath(ctx, landPaths);
+      ctx.strokeStyle = env.mapSkin === 'parchment' ? '#4a3315' : '#94a3b8';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      return;
+    }
+
+    ctx.save();
+    if (overlayAlpha < 1) {
+      ctx.globalAlpha *= overlayAlpha;
+    }
+
+    // Clip overlays to base landmass
     ctx.save();
     drawLandPath(ctx, landPaths);
-    ctx.fillStyle =
-      env.mapSkin === 'parchment' ? '#efe0b8' : env.mapSkin === 'dark' ? '#323a46' : '#1d4e89';
-    ctx.fill();
     ctx.clip();
 
     // Projected regions with sweep/fade/instant reveal
@@ -258,10 +286,12 @@ export const mapTemplate: TemplateModule<MapTemplateData> = {
     ctx.restore();
 
     // Coastline ink border
-    drawLandPath(ctx, landPaths);
-    ctx.strokeStyle = env.mapSkin === 'parchment' ? '#4a3315' : '#94a3b8';
-    ctx.lineWidth = 3;
-    ctx.stroke();
+    if (layerMode === 'full') {
+      drawLandPath(ctx, landPaths);
+      ctx.strokeStyle = env.mapSkin === 'parchment' ? '#4a3315' : '#94a3b8';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
 
     // Stylized Carpathian mountains + Danube river cues
     ctx.lineWidth = 2;
@@ -309,33 +339,52 @@ export const mapTemplate: TemplateModule<MapTemplateData> = {
       ctx.restore();
     }
 
-    // Marching stickman actors + flag
+    // Marching / mounted actors + flag
     for (const actor of data.actors) {
-      drawStickman(ctx, {
-        x: actor.x,
-        y: actor.y,
+      const state = evaluateKeyframes(
+        actor.track,
+        localT,
+        (a, b, k) => ({
+          x: lerp(a.x, b.x, k),
+          y: lerp(a.y, b.y, k),
+          pose: k < 0.5 ? a.pose : b.pose,
+          flip: k < 0.5 ? a.flip : b.flip,
+        }),
+        { x: actor.x, y: actor.y, pose: actor.pose, flip: actor.flip },
+      );
+
+      drawActor(ctx, {
+        kind: actor.kind,
+        x: state.x,
+        y: state.y,
         height: actor.height,
         phase: env.globalT * 8,
-        pose: actor.pose,
+        pose: state.pose,
         color: actor.color,
-        flip: actor.flip,
+        flip: state.flip,
       });
-      // Flag pole carried alongside actor
-      ctx.strokeStyle = actor.color;
-      ctx.lineWidth = 3;
-      drawLine(ctx, actor.x + 14, actor.y, actor.x + 14, actor.y - 105);
-      ctx.fillStyle = '#b3261e';
-      ctx.beginPath();
-      ctx.moveTo(actor.x + 14, actor.y - 105);
-      for (let i = 0; i <= 10; i++) {
-        ctx.lineTo(
-          actor.x + 14 + i * 3.2,
-          actor.y - 105 + Math.sin(env.globalT * 6 + i * 0.7) * 4 + i * 0.2,
-        );
+
+      if (actor.kind !== 'horse') {
+        const flagDir = state.flip ? -1 : 1;
+        const poleX = state.x + flagDir * (actor.kind === 'cavalry' ? 10 : 14);
+        const poleBaseY = actor.kind === 'cavalry' ? state.y - actor.height * 0.35 : state.y;
+        const poleTopY = poleBaseY - (actor.kind === 'cavalry' ? 76 : 105);
+        ctx.strokeStyle = actor.color;
+        ctx.lineWidth = 3;
+        drawLine(ctx, poleX, poleBaseY, poleX, poleTopY);
+        ctx.fillStyle = '#b3261e';
+        ctx.beginPath();
+        ctx.moveTo(poleX, poleTopY);
+        for (let i = 0; i <= 10; i++) {
+          ctx.lineTo(
+            poleX + flagDir * i * 3.2,
+            poleTopY + Math.sin(env.globalT * 6 + i * 0.7) * 4 + i * 0.2,
+          );
+        }
+        ctx.lineTo(poleX + flagDir * 32, poleTopY + 27);
+        ctx.lineTo(poleX, poleTopY + 23);
+        ctx.fill();
       }
-      ctx.lineTo(actor.x + 46, actor.y - 78);
-      ctx.lineTo(actor.x + 14, actor.y - 82);
-      ctx.fill();
     }
 
     // Pop header + subtitle
@@ -388,5 +437,7 @@ export const mapTemplate: TemplateModule<MapTemplateData> = {
       });
       ctx.restore();
     }
+
+    ctx.restore();
   },
 };

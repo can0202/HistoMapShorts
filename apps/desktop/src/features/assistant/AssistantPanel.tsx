@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import type { Scene } from '@histomap/core';
-import { AnthropicScriptProvider } from '@histomap/providers';
 import { getMessages } from '../../i18n/index.js';
 import { useEditorStore } from '../../store/editorStore.js';
 import { useSettingsStore } from '../../store/settingsStore.js';
+import { resolveConfiguredScriptProvider } from './scriptProviderFactory.js';
 
 export function AssistantPanel() {
   const scenes = useEditorStore((s) => s.project.scenes);
@@ -11,8 +11,7 @@ export function AssistantPanel() {
   const lang = useEditorStore((s) => s.lang);
   const replaceScene = useEditorStore((s) => s.replaceScene);
 
-  const anthropicApiKey = useSettingsStore((s) => s.anthropicApiKey);
-  const anthropicModel = useSettingsStore((s) => s.anthropicModel);
+  const settings = useSettingsStore();
 
   const [instruction, setInstruction] = useState('');
   const [loading, setLoading] = useState(false);
@@ -23,21 +22,20 @@ export function AssistantPanel() {
   const currentScene = scenes.find((s) => s.id === selectedSceneId) ?? scenes[0];
   if (!currentScene) return null;
 
+  const resolved = resolveConfiguredScriptProvider(settings);
+  const missingGuide = resolved.missingKey ? t.ai[resolved.missingKey] : null;
+
   const handleRevise = async () => {
     if (!instruction.trim()) return;
-    if (!anthropicApiKey.trim()) {
-      setError(t.ai.missingKeyGuide);
+    if (!resolved.provider) {
+      setError(missingGuide ?? t.ai.missingKeyGuide);
       return;
     }
 
     setError(null);
     setLoading(true);
     try {
-      const provider = new AnthropicScriptProvider({
-        apiKey: anthropicApiKey,
-        model: anthropicModel,
-      });
-      const revised = await provider.reviseScene(currentScene, instruction, { lang });
+      const revised = await resolved.provider.reviseScene(currentScene, instruction, { lang });
       setProposedScene(revised);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
@@ -48,13 +46,16 @@ export function AssistantPanel() {
 
   return (
     <div className="flex-1 overflow-y-auto p-3 space-y-3 text-xs">
-      <div className="text-[11px] font-bold uppercase tracking-wider text-neutral-400">
-        {t.assistant.title}
+      <div>
+        <div className="text-[11px] font-bold uppercase tracking-wider text-neutral-400">
+          {t.assistant.title}
+        </div>
+        <div className="text-[10px] text-neutral-500 mt-0.5">{resolved.label}</div>
       </div>
 
-      {!anthropicApiKey.trim() && (
+      {missingGuide && (
         <div className="rounded border border-amber-700/60 bg-amber-950/40 p-2 text-amber-200">
-          {t.ai.missingKeyGuide}
+          {missingGuide}
         </div>
       )}
 

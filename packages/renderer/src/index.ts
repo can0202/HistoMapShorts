@@ -1,8 +1,8 @@
 export { createSeededRng } from './canvas.js';
 export type { CanvasGradientLike, CanvasLike, TextMetricsLike } from './canvas.js';
 
-export { drawLine, drawStickman } from './rig/stickman.js';
-export type { StickmanDrawParams } from './rig/stickman.js';
+export { drawActor, drawHorseActor, drawLine, drawStickman } from './rig/stickman.js';
+export type { ActorDrawParams, StickmanDrawParams } from './rig/stickman.js';
 
 export { drawCaption, drawSafeAreaOverlay, drawText } from './text.js';
 export type { CaptionStyleOptions, DrawTextOptions } from './text.js';

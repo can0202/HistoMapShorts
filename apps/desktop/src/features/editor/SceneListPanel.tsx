@@ -7,7 +7,14 @@ interface SceneListPanelProps {
   issues: readonly ValidationIssue[];
 }
 
-const TEMPLATES: readonly Scene['template'][] = ['map', 'split', 'stickman', 'bigtext'];
+const TEMPLATES: readonly Scene['template'][] = [
+  'map',
+  'terra',
+  'diorama',
+  'split',
+  'stickman',
+  'bigtext',
+];
 
 export function SceneListPanel({ issues }: SceneListPanelProps) {
   const scenes = useEditorStore((s) => s.project.scenes);

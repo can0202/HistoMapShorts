@@ -19,10 +19,12 @@ export {
   createKeyframesSchema,
   evaluateKeyframes,
   lerp,
+  lerpZoom,
 } from './interpolation.js';
 export type { EaseType, Keyframe } from './interpolation.js';
 
 export {
+  ActorKindSchema,
   ActorPoseSchema,
   ActorSchema,
   ArrowSchema,
@@ -30,6 +32,8 @@ export {
   BigtextTemplateDataSchema,
   ClaimConfidenceSchema,
   ClaimSchema,
+  DioramaCharacterSchema,
+  DioramaTemplateDataSchema,
   LonLatSchema,
   MapTemplateDataSchema,
   MarkerSchema,
@@ -40,17 +44,22 @@ export {
   SplitTemplateDataSchema,
   StickmanTemplateDataSchema,
   StyleTokensSchema,
+  TerraRegionSchema,
+  TerraTemplateDataSchema,
   computeSceneStarts,
   getProjectDuration,
 } from './schema.js';
 export type {
   Actor,
+  ActorKind,
   ActorPose,
   Arrow,
   BBox,
   BigtextTemplateData,
   Claim,
   ClaimConfidence,
+  DioramaCharacter,
+  DioramaTemplateData,
   LonLat,
   MapTemplateData,
   Marker,
@@ -60,6 +69,8 @@ export type {
   SplitPanel,
   SplitTemplateData,
   StickmanTemplateData,
+  TerraRegion,
+  TerraTemplateData,
 } from './schema.js';
 
 export {
@@ -77,3 +88,7 @@ export type {
 
 export { MONGOL_SAMPLE_PROJECT } from './samples/mongol.js';
 export { BACH_DANG_SAMPLE_PROJECT } from './samples/bachDang.js';
+export {
+  DIORAMA_SAMPLE_PROJECT,
+  TERRA_SAMPLE_PROJECT,
+} from './samples/channelTemplates.js';

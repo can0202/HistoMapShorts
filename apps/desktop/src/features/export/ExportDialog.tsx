@@ -1,14 +1,11 @@
 import { useRef, useState } from 'react';
 import { validateProject } from '@histomap/core';
 import { DEFAULT_DISPUTED_AREAS } from '@histomap/data';
-import {
-  AnthropicScriptProvider,
-  generateSourcesTxt,
-  type MetaSuggestion,
-} from '@histomap/providers';
+import { generateSourcesTxt, type MetaSuggestion } from '@histomap/providers';
 import { getMessages } from '../../i18n/index.js';
 import { useEditorStore } from '../../store/editorStore.js';
 import { useSettingsStore } from '../../store/settingsStore.js';
+import { resolveConfiguredScriptProvider } from '../assistant/scriptProviderFactory.js';
 import { exportProjectToMp4, isTauriRuntime, type ExportProgress } from './exportLoop.js';
 
 interface ExportDialogProps {
@@ -28,13 +25,12 @@ export function ExportDialog({ open, onClose }: ExportDialogProps) {
   const lang = useEditorStore((s) => s.lang);
   const t = getMessages(lang);
 
-  const ttsProvider = useSettingsStore((s) => s.ttsProvider);
-  const ttsBaseUrl = useSettingsStore((s) => s.ttsBaseUrl);
-  const ttsVoice = useSettingsStore((s) => s.ttsVoice);
-  const ttsApiKey = useSettingsStore((s) => s.ttsApiKey);
-  const anthropicApiKey = useSettingsStore((s) => s.anthropicApiKey);
-  const anthropicModel = useSettingsStore((s) => s.anthropicModel);
-  const defaultFfmpeg = useSettingsStore((s) => s.ffmpegPath);
+  const settings = useSettingsStore();
+  const ttsProvider = settings.ttsProvider;
+  const ttsBaseUrl = settings.ttsBaseUrl;
+  const ttsVoice = settings.ttsVoice;
+  const ttsApiKey = settings.ttsApiKey;
+  const defaultFfmpeg = settings.ffmpegPath;
 
   const [fps, setFps] = useState<30 | 60>(30);
   const [scale, setScale] = useState<number>(2);
@@ -74,18 +70,15 @@ export function ExportDialog({ open, onClose }: ExportDialogProps) {
   };
 
   const handleSuggestMeta = async () => {
-    if (!anthropicApiKey.trim()) {
-      setError(t.ai.missingKeyGuide);
+    const resolved = resolveConfiguredScriptProvider(settings);
+    if (!resolved.provider) {
+      setError(resolved.missingKey ? t.ai[resolved.missingKey] : t.ai.missingKeyGuide);
       return;
     }
     setError(null);
     setMetaLoading(true);
     try {
-      const provider = new AnthropicScriptProvider({
-        apiKey: anthropicApiKey,
-        model: anthropicModel,
-      });
-      setMetaSuggestion(await provider.suggestMeta(project, { lang }));
+      setMetaSuggestion(await resolved.provider.suggestMeta(project, { lang }));
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {

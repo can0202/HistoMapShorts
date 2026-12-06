@@ -40,7 +40,16 @@ export function drawText(
 
   if (opts.strokeColor) {
     ctx.lineJoin = 'round';
-    ctx.lineWidth = size * 0.16;
+    ctx.lineCap = 'round';
+    // Soft deterministic shadow behind bold outlined map typography
+    ctx.save();
+    ctx.globalAlpha *= 0.42;
+    ctx.lineWidth = size * 0.2;
+    ctx.strokeStyle = '#000000';
+    ctx.strokeText(text, x, y + Math.max(1.5, size * 0.06));
+    ctx.restore();
+
+    ctx.lineWidth = size * 0.17;
     ctx.strokeStyle = opts.strokeColor;
     ctx.strokeText(text, x, y);
   }

@@ -17,10 +17,14 @@ export interface VieneuProviderConfig {
 }
 
 export const VIENEU_DEFAULT_VOICES: readonly VoiceInfo[] = [
-  { id: 'Binh', name: 'Bình (Nam Bắc)', lang: 'vi', gender: 'male' },
-  { id: 'Ngoc', name: 'Ngọc (Nữ Bắc)', lang: 'vi', gender: 'female' },
-  { id: 'Tuyen', name: 'Tuyên (Nam Nam)', lang: 'vi', gender: 'male' },
-  { id: 'Doan', name: 'Đoan (Nữ Nam)', lang: 'vi', gender: 'female' },
+  { id: 'Binh', name: 'Thanh Bình (Nam Bắc)', lang: 'vi', gender: 'male' },
+  { id: 'Anh Khôi', name: 'Anh Khôi (Nam Bắc · Kể chuyện)', lang: 'vi', gender: 'male' },
+  { id: 'Minh Quân Pro', name: 'Minh Quân Pro (Nam Bắc · Tự nhiên)', lang: 'vi', gender: 'male' },
+  { id: 'Ngoc', name: 'Ngọc Huyền (Nữ Bắc)', lang: 'vi', gender: 'female' },
+  { id: 'Trúc Ly', name: 'Trúc Ly (Nữ Bắc · Tự nhiên)', lang: 'vi', gender: 'female' },
+  { id: 'Tuyen', name: 'Phạm Tuyên (Nam Nam)', lang: 'vi', gender: 'male' },
+  { id: 'Doan', name: 'Thục Đoan (Nữ Nam)', lang: 'vi', gender: 'female' },
+  { id: 'Thùy Dung', name: 'Thùy Dung (Nữ Nam · Tin tức)', lang: 'vi', gender: 'female' },
 ];
 
 export class VieneuVoiceProvider implements VoiceProvider {
@@ -38,7 +42,10 @@ export class VieneuVoiceProvider implements VoiceProvider {
     this.apiKey = config.apiKey ?? '';
     this.model = config.model ?? 'vieneu-tts-v3-turbo';
     this.maxRetries = config.maxRetries ?? 2;
-    this.fetchFn = config.fetchImpl ?? fetch;
+    const customFetch = config.fetchImpl;
+    this.fetchFn = customFetch
+      ? (...args) => customFetch(...args)
+      : (...args) => globalThis.fetch(...args);
   }
 
   listVoices(): Promise<VoiceInfo[]> {

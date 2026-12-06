@@ -31,7 +31,10 @@ export class PiperVoiceProvider implements VoiceProvider {
 
   constructor(config: PiperProviderConfig = {}) {
     this.baseUrl = (config.baseUrl ?? 'http://127.0.0.1:5000').replace(/\/+$/, '');
-    this.fetchFn = config.fetchImpl ?? fetch;
+    const customFetch = config.fetchImpl;
+    this.fetchFn = customFetch
+      ? (...args) => customFetch(...args)
+      : (...args) => globalThis.fetch(...args);
   }
 
   listVoices(): Promise<VoiceInfo[]> {

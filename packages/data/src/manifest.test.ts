@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DisputedAreaEntrySchema, RegionPackManifestSchema } from './index.js';
+import { DisputedAreaEntrySchema, RegionPackManifestSchema, getBasemapGeoJson } from './index.js';
 
 describe('@histomap/data schemas', () => {
   it('validates region pack manifest', () => {
@@ -22,5 +22,11 @@ describe('@histomap/data schemas', () => {
       note: 'Verify official sources before publishing.',
     });
     expect(parsed.bbox).toHaveLength(4);
+  });
+
+  it('returns Eurasia/Asia GeoJSON including asia-mainland for Vietnam bbox', () => {
+    const fc = getBasemapGeoJson({ bbox: [100, 8, 112, 24] });
+    const ids = fc.features.map((f) => f.id);
+    expect(ids).toContain('asia-mainland');
   });
 });

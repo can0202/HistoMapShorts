@@ -149,7 +149,7 @@ export async function exportProjectToMp4(opts: ExportVideoOptions): Promise<stri
             'x-cache-key': synth.cacheKey,
             'x-ext': synth.format,
           },
-        }).catch(() => invoke<string>('save_cached_audio', synth.audioBytes));
+        });
         voiceTracks.push({ path: cachedPath, start_sec: scene.start });
       }
 

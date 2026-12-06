@@ -25,7 +25,10 @@ export const ClaimSchema = z.object({
 });
 export type Claim = z.infer<typeof ClaimSchema>;
 
-export const ActorPoseSchema = z.enum(['walk', 'push', 'run', 'fall', 'point', 'idle']);
+export const ActorKindSchema = z.enum(['stickman', 'cavalry', 'horse']);
+export type ActorKind = z.infer<typeof ActorKindSchema>;
+
+export const ActorPoseSchema = z.enum(['walk', 'push', 'run', 'fall', 'point', 'idle', 'gallop']);
 export type ActorPose = z.infer<typeof ActorPoseSchema>;
 
 export const ActorKeyframeValueSchema = z.object({
@@ -37,6 +40,7 @@ export const ActorKeyframeValueSchema = z.object({
 
 export const ActorSchema = z.object({
   id: z.string().min(1),
+  kind: ActorKindSchema.default('stickman'),
   pose: ActorPoseSchema,
   x: z.number(),
   y: z.number(),
@@ -180,9 +184,140 @@ export const BigtextTemplateDataSchema = z.object({
 });
 export type BigtextTemplateData = z.infer<typeof BigtextTemplateDataSchema>;
 
+export const TerraRegionSchema = RegionSchema.extend({
+  hatched: z.boolean().default(false),
+  glow: z.boolean().default(false),
+});
+export type TerraRegion = z.infer<typeof TerraRegionSchema>;
+
+export const TerraTemplateDataSchema = z.object({
+  basemap: z.union([z.enum(['europe', 'eurasia', 'world']), z.object({ bbox: BBoxSchema })]),
+  projection: z.enum(['mercator', 'naturalEarth1', 'equirectangular']).default('mercator'),
+  terrainStyle: z.enum(['slate', 'olive', 'desert']).default('slate'),
+  hookLines: z
+    .array(
+      z.object({
+        text: z.string(),
+        color: z.string().default('#ffffff'),
+      }),
+    )
+    .default([]),
+  regions: z.array(TerraRegionSchema).default([]),
+  corridors: z
+    .array(
+      z.object({
+        path: z.array(LonLatSchema).min(2),
+        start: z.number().min(0),
+        end: z.number().min(0),
+        color: z.string().default('#ffe600'),
+        label: z.string().optional(),
+      }),
+    )
+    .default([]),
+  seaLabels: z
+    .array(
+      z.object({
+        lonlat: LonLatSchema,
+        text: z.string(),
+      }),
+    )
+    .default([]),
+  callouts: z
+    .array(
+      z.object({
+        lonlat: LonLatSchema,
+        text: z.string(),
+        variant: z.enum(['badge', 'pill']).default('pill'),
+      }),
+    )
+    .default([]),
+  counter: z
+    .object({
+      from: z.number().default(0),
+      to: z.number(),
+      suffix: z.string().default(''),
+      label: z.string().optional(),
+      start: z.number().min(0).default(0.6),
+    })
+    .optional(),
+  camera: createKeyframesSchema(MapCameraValueSchema).default([]),
+  isHypothetical: z.boolean().default(false),
+});
+export type TerraTemplateData = z.infer<typeof TerraTemplateDataSchema>;
+
+export const DioramaCharacterSchema = z.object({
+  id: z.string().min(1),
+  avatar: z.enum(['rooster', 'chibi_soldier', 'chibi_scholar', 'chibi_civilian']),
+  x: z.number(),
+  y: z.number(),
+  scale: z.number().positive().default(1),
+  flip: z.boolean().default(false),
+  bubble: z.enum(['none', '!', '?']).default('none'),
+  label: z.string().optional(),
+  track: createKeyframesSchema(
+    z.object({
+      x: z.number(),
+      y: z.number(),
+      flip: z.boolean().default(false),
+    }),
+  ).default([]),
+});
+export type DioramaCharacter = z.infer<typeof DioramaCharacterSchema>;
+
+export const DioramaTemplateDataSchema = z.object({
+  backdrop: z.enum(['meadow', 'twilight', 'blueprint_grid']).default('meadow'),
+  tacticalLines: z
+    .array(
+      z.object({
+        points: z.array(z.tuple([z.number(), z.number()])).min(2),
+        color: z.string().default('#ffe042'),
+        start: z.number().min(0).default(0.3),
+        end: z.number().min(0).default(2.5),
+      }),
+    )
+    .default([]),
+  props: z
+    .array(
+      z.object({
+        kind: z.enum(['tent', 'fort', 'ship', 'cloud', 'tree', 'mountain']),
+        x: z.number(),
+        y: z.number(),
+        scale: z.number().positive().default(1),
+        label: z.string().optional(),
+      }),
+    )
+    .default([]),
+  characters: z.array(DioramaCharacterSchema).default([]),
+  stamp: z
+    .object({
+      text: z.string(),
+      color: z.string().default('#e11d38'),
+      start: z.number().min(0).default(0.8),
+    })
+    .optional(),
+  rewardPill: z
+    .object({
+      text: z.string(),
+      start: z.number().min(0).default(1.2),
+    })
+    .optional(),
+  punchSubtitle: z
+    .object({
+      words: z.array(
+        z.object({
+          text: z.string(),
+          highlight: z.boolean().default(false),
+        }),
+      ),
+    })
+    .optional(),
+  isHypothetical: z.boolean().default(false),
+});
+export type DioramaTemplateData = z.infer<typeof DioramaTemplateDataSchema>;
+
 export const TransitionInSchema = z.object({
-  type: z.enum(['cut', 'fade', 'wipe']),
-  duration: z.number().min(0).max(2).default(0.3),
+  type: z.enum(['cut', 'fade', 'wipe', 'slide', 'zoom']),
+  duration: z.number().min(0).max(2).default(0.45),
 });
 
 export const NarrationSchema = z.object({
@@ -215,6 +350,14 @@ export const SceneSchema = z.discriminatedUnion('template', [
   BaseSceneSchema.extend({
     template: z.literal('bigtext'),
     data: BigtextTemplateDataSchema,
+  }),
+  BaseSceneSchema.extend({
+    template: z.literal('terra'),
+    data: TerraTemplateDataSchema,
+  }),
+  BaseSceneSchema.extend({
+    template: z.literal('diorama'),
+    data: DioramaTemplateDataSchema,
   }),
 ]);
 export type Scene = z.infer<typeof SceneSchema>;

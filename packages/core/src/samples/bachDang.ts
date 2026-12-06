@@ -60,6 +60,7 @@ export const BACH_DANG_SAMPLE_PROJECT: Project = {
       template: 'stickman',
       start: 4,
       duration: 6,
+      transitionIn: { type: 'fade', duration: 0.45 },
       narration: {
         text: 'Ngô Quyền lợi dụng thủy triều lên xuống để nhử chiến thuyền địch vào bẫy.',
         claims: [],
@@ -70,6 +71,7 @@ export const BACH_DANG_SAMPLE_PROJECT: Project = {
         actors: [
           {
             id: 'ngo-quyen',
+            kind: 'stickman',
             pose: 'point',
             x: 200,
             y: 660,
@@ -89,6 +91,7 @@ export const BACH_DANG_SAMPLE_PROJECT: Project = {
       template: 'bigtext',
       start: 10,
       duration: 4,
+      transitionIn: { type: 'zoom', duration: 0.45 },
       narration: {
         text: 'Chiến thắng mở ra kỷ nguyên độc lập tự chủ lâu dài cho dân tộc Việt.',
         claims: [],

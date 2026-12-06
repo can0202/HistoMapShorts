@@ -1,4 +1,9 @@
-import { BACH_DANG_SAMPLE_PROJECT, MONGOL_SAMPLE_PROJECT } from '@histomap/core';
+import {
+  BACH_DANG_SAMPLE_PROJECT,
+  DIORAMA_SAMPLE_PROJECT,
+  MONGOL_SAMPLE_PROJECT,
+  TERRA_SAMPLE_PROJECT,
+} from '@histomap/core';
 import { getMessages } from '../../i18n/index.js';
 import { useEditorStore } from '../../store/editorStore.js';
 
@@ -112,6 +117,40 @@ export function WelcomeModal({ open, onClose, onOpenAiTopic, onOpenHmproj }: Wel
               </div>
             </div>
             <span className="text-sky-400 font-bold">→</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              loadProject(structuredClone(TERRA_SAMPLE_PROJECT), true);
+              onClose();
+            }}
+            className="w-full rounded-lg border border-rose-600/50 bg-neutral-950 p-3 text-left hover:bg-neutral-800 flex items-center justify-between"
+          >
+            <div>
+              <div className="font-bold text-rose-300">Terra &amp; Time · Eo biển Bosphorus</div>
+              <div className="text-[11px] text-neutral-400">
+                12s · Bản đồ nổi 2.5D + sọc vùng + bộ đếm KM²
+              </div>
+            </div>
+            <span className="text-rose-400 font-bold">→</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              loadProject(structuredClone(DIORAMA_SAMPLE_PROJECT), true);
+              onClose();
+            }}
+            className="w-full rounded-lg border border-yellow-500/50 bg-neutral-950 p-3 text-left hover:bg-neutral-800 flex items-center justify-between"
+          >
+            <div>
+              <div className="font-bold text-yellow-300">Nguyễn Văn Kê · Hannibal Diorama</div>
+              <div className="text-[11px] text-neutral-400">
+                11s · Mascot gà trống + chibi + phụ đề vàng viền đen
+              </div>
+            </div>
+            <span className="text-yellow-400 font-bold">→</span>
           </button>
         </div>
       </div>

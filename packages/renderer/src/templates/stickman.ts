@@ -5,7 +5,7 @@ import {
   lerp,
   type StickmanTemplateData,
 } from '@histomap/core';
-import { drawLine, drawStickman } from '../rig/stickman.js';
+import { drawActor, drawLine } from '../rig/stickman.js';
 import { drawText } from '../text.js';
 import type { TemplateModule } from './types.js';
 
@@ -85,7 +85,8 @@ export const stickmanTemplate: TemplateModule<StickmanTemplateData> = {
         { x: actor.x, y: actor.y, pose: actor.pose, flip: actor.flip },
       );
 
-      drawStickman(ctx, {
+      drawActor(ctx, {
+        kind: actor.kind,
         x: state.x,
         y: state.y,
         height: actor.height,

@@ -38,6 +38,8 @@
     "durationUnit": "s",
     "templates": {
       "map": "Bản đồ",
+      "terra": "Terra & Time (Địa chính trị)",
+      "diorama": "Nguyễn Văn Kê (Diorama)",
       "split": "Chia đôi",
       "stickman": "Stickman",
       "bigtext": "Chữ lớn"
@@ -49,6 +51,14 @@
     "safeArea": "Vùng an toàn",
     "editRegions": "Vẽ vùng",
     "halfRes": "1/2 độ phân giải",
+    "audioOn": "Âm thanh: Bật",
+    "audioOff": "Âm thanh: Tắt",
+    "pickMusic": "+ Nhạc nền",
+    "clearMusic": "Bỏ nhạc",
+    "voiceTts": "Giọng TTS",
+    "voiceLoading": "Đang tạo giọng tiếng Việt...",
+    "voiceBrowser": "Giọng trình duyệt",
+    "voiceNoVi": "Chưa bật server TTS tiếng Việt (chạy: pnpm.cmd tts:vieneu)",
     "fps": "FPS",
     "shortcuts": "Phím tắt: Space (Phát/Dừng), ←/→ (1 khung), J/K/L"
   },
@@ -86,7 +96,33 @@
     "sub": "Phụ đề",
     "stickmanBg": "Nền cảnh",
     "bigtextBackdrop": "Màu nền",
-    "bigtextLines": "Các dòng chữ"
+    "bigtextLines": "Các dòng chữ",
+    "transitionType": "Hiệu ứng chuyển cảnh",
+    "transitionDuration": "Thời lượng chuyển (s)",
+    "transitions": {
+      "cut": "Cắt thẳng (Cut)",
+      "fade": "Mờ dần (Crossfade)",
+      "wipe": "Quét ngang (Wipe)",
+      "slide": "Trượt cảnh (Slide)",
+      "zoom": "Phóng mượt (Zoom)"
+    },
+    "actors": "Nhân vật",
+    "addCavalry": "+ Thêm kỵ binh",
+    "addStickman": "+ Thêm người que",
+    "actorKind": "Loại",
+    "actorPose": "Tư thế",
+    "actorFlip": "Quay trái",
+    "actorKinds": {
+      "stickman": "Người que",
+      "cavalry": "Kỵ binh (người cưỡi ngựa)",
+      "horse": "Ngựa"
+    },
+    "terraTerrain": "Nền địa hình",
+    "terraHook": "Tiêu đề hook",
+    "terraCounter": "Số liệu counter",
+    "dioramaBackdrop": "Bối cảnh diorama",
+    "dioramaStamp": "Tem đóng dấu",
+    "dioramaSubtitle": "Phụ đề punchy"
   },
   "timeline": {
     "title": "Timeline",
@@ -118,7 +154,23 @@
   },
   "settings": {
     "title": "Cài đặt",
-    "aiSection": "AI Kịch bản (Anthropic)",
+    "aiSection": "AI Kịch bản",
+    "llmProvider": "Nhà cung cấp AI",
+    "llmProviders": {
+      "gemini": "Google Gemini (Có Free Tier · AI Studio)",
+      "ollama": "Ollama / Local AI (Miễn phí 100%)",
+      "anthropic": "Anthropic Claude (Trả phí API)"
+    },
+    "geminiApiKey": "Gemini API Key (lưu Keychain)",
+    "geminiFreeHint": "Lấy key miễn phí tại Google AI Studio (aistudio.google.com).",
+    "geminiModel": "Model Gemini",
+    "ollamaEndpoint": "Địa chỉ API (OpenAI-compatible / Ollama)",
+    "ollamaHint": "Mặc định Ollama local: http://127.0.0.1:11434/v1 (không cần API key).",
+    "ollamaModel": "Tên model",
+    "ollamaApiKey": "API Key (tùy chọn)",
+    "fetchModels": "Lấy model",
+    "modelsLoaded": "Đã tải model khả dụng",
+    "noModelsFound": "Không tìm thấy model khả dụng.",
     "anthropicApiKey": "Anthropic API Key (lưu Keychain)",
     "anthropicModel": "Model Claude",
     "ttsProvider": "Bộ đọc giọng (TTS)",
@@ -132,11 +184,21 @@
   },
   "ai": {
     "topicTitle": "Tạo kịch bản từ chủ đề (AI)",
-    "topicLabel": "Nhập chủ đề lịch sử hoặc What-if",
+    "topicLabel": "Nhập chủ đề lịch sử hoặc What-if (tối đa 60s)",
     "topicPlaceholder": "Ví dụ: Nếu Mông Cổ không rút quân khỏi châu Âu năm 1241",
+    "preferredTemplate": "Phong cách video (Template)",
+    "templates": {
+      "auto": "Tự động kết hợp (Đa dạng)",
+      "terra": "Terra & Time (Bản đồ nổi 2.5D)",
+      "diorama": "Nguyễn Văn Kê (Diorama 2.5D)",
+      "map": "Bản đồ lịch sử cổ + Stickman"
+    },
     "generateBtn": "Sinh kịch bản",
     "generating": "Đang xử lý...",
-    "missingKeyGuide": "Chưa có Anthropic API Key. Hãy mở Cài đặt để nhập key trước khi gọi AI."
+    "missingKeyGuide": "Chưa cấu hình AI provider. Hãy mở Cài đặt để kiểm tra trước khi gọi AI.",
+    "missingGeminiKey": "Chưa có Gemini API Key (miễn phí tại aistudio.google.com). Mở Cài đặt để nhập key hoặc chuyển sang Ollama local.",
+    "missingAnthropicKey": "Chưa có Anthropic API Key. Hãy mở Cài đặt để nhập key hoặc chuyển sang Gemini / Ollama.",
+    "missingOllamaConfig": "Chưa nhập địa chỉ Endpoint hoặc tên model Ollama trong Cài đặt."
   },
   "assistant": {
     "tab": "Trợ lý",

@@ -8,7 +8,7 @@ import {
 } from '@histomap/core';
 import { applyPatches, current, enablePatches, produceWithPatches, type Patch } from 'immer';
 import { create } from 'zustand';
-import { createBlankProject, createDefaultScene } from '../features/projects/projectIO.js';
+import { convertSceneTemplate, createBlankProject, createDefaultScene } from '../features/projects/projectIO.js';
 
 enablePatches();
 
@@ -27,6 +27,9 @@ export interface EditorState {
   playbackRate: number;
   showSafeArea: boolean;
   halfResolutionPreview: boolean;
+  previewAudioEnabled: boolean;
+  previewMusicUrl: string | null;
+  previewMusicName: string | null;
   lang: AppLang;
   isDirty: boolean;
   lastSavedAt: string | null;
@@ -50,6 +53,8 @@ export interface EditorState {
   setPlaybackRate: (rate: number) => void;
   toggleSafeArea: () => void;
   toggleHalfResolution: () => void;
+  togglePreviewAudio: () => void;
+  setPreviewMusic: (url: string | null, name: string | null) => void;
   setLang: (lang: AppLang) => void;
 
   addScene: (template: Scene['template']) => void;
@@ -71,6 +76,9 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   playbackRate: 1,
   showSafeArea: false,
   halfResolutionPreview: false,
+  previewAudioEnabled: true,
+  previewMusicUrl: null,
+  previewMusicName: null,
   lang: 'vi',
   isDirty: false,
   lastSavedAt: null,
@@ -205,6 +213,18 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     set((s) => ({ halfResolutionPreview: !s.halfResolutionPreview }));
   },
 
+  togglePreviewAudio: () => {
+    set((s) => ({ previewAudioEnabled: !s.previewAudioEnabled }));
+  },
+
+  setPreviewMusic: (url, name) => {
+    const prev = get().previewMusicUrl;
+    if (prev && prev !== url && prev.startsWith('blob:')) {
+      URL.revokeObjectURL(prev);
+    }
+    set({ previewMusicUrl: url, previewMusicName: name });
+  },
+
   setLang: (lang) => {
     set({ lang });
   },
@@ -268,12 +288,12 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       const idx = draft.scenes.findIndex((s) => s.id === sceneId);
       const existing = draft.scenes[idx];
       if (!existing || existing.template === template) return;
-      const replacement = createDefaultScene(template, idx + 1, lang);
-      replacement.id = existing.id;
-      replacement.duration = existing.duration;
-      replacement.narration = existing.narration;
-      replacement.caption = existing.caption;
-      draft.scenes[idx] = replacement;
+      draft.scenes[idx] = convertSceneTemplate(
+        current(existing),
+        template,
+        idx + 1,
+        lang,
+      );
     });
   },
 

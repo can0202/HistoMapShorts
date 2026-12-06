@@ -38,6 +38,8 @@
     "durationUnit": "s",
     "templates": {
       "map": "Map",
+      "terra": "Terra & Time (Relief Map)",
+      "diorama": "Nguyễn Văn Kê (Diorama)",
       "split": "Split",
       "stickman": "Stickman",
       "bigtext": "Big Text"
@@ -49,6 +51,14 @@
     "safeArea": "Safe Area",
     "editRegions": "Edit Regions",
     "halfRes": "Half Res",
+    "audioOn": "Audio: On",
+    "audioOff": "Audio: Off",
+    "pickMusic": "+ Music",
+    "clearMusic": "Clear music",
+    "voiceTts": "TTS Voice",
+    "voiceLoading": "Synthesizing Vietnamese voice...",
+    "voiceBrowser": "Browser Speech",
+    "voiceNoVi": "Vietnamese TTS server offline (run: pnpm.cmd tts:vieneu)",
     "fps": "FPS",
     "shortcuts": "Shortcuts: Space (Play/Pause), ←/→ (1 frame), J/K/L"
   },
@@ -86,7 +96,33 @@
     "sub": "Subheading",
     "stickmanBg": "Background",
     "bigtextBackdrop": "Backdrop color",
-    "bigtextLines": "Text lines"
+    "bigtextLines": "Text lines",
+    "transitionType": "Transition in",
+    "transitionDuration": "Transition duration (s)",
+    "transitions": {
+      "cut": "Hard cut",
+      "fade": "Crossfade",
+      "wipe": "Horizontal wipe",
+      "slide": "Smooth slide",
+      "zoom": "Zoom crossfade"
+    },
+    "actors": "Actors",
+    "addCavalry": "+ Add cavalry",
+    "addStickman": "+ Add stickman",
+    "actorKind": "Kind",
+    "actorPose": "Pose",
+    "actorFlip": "Flip left",
+    "actorKinds": {
+      "stickman": "Stickman",
+      "cavalry": "Cavalry (horse + rider)",
+      "horse": "Horse"
+    },
+    "terraTerrain": "Terrain style",
+    "terraHook": "Hook headline",
+    "terraCounter": "Counter target",
+    "dioramaBackdrop": "Diorama backdrop",
+    "dioramaStamp": "Stamp badge",
+    "dioramaSubtitle": "Punchy subtitle"
   },
   "timeline": {
     "title": "Timeline",
@@ -118,7 +154,23 @@
   },
   "settings": {
     "title": "Settings",
-    "aiSection": "AI Script (Anthropic)",
+    "aiSection": "AI Script",
+    "llmProvider": "AI Provider",
+    "llmProviders": {
+      "gemini": "Google Gemini (Free Tier · AI Studio)",
+      "ollama": "Ollama / Local AI (100% Free)",
+      "anthropic": "Anthropic Claude (Paid API)"
+    },
+    "geminiApiKey": "Gemini API Key (OS Keychain)",
+    "geminiFreeHint": "Get a free tier API key at Google AI Studio (aistudio.google.com).",
+    "geminiModel": "Gemini Model",
+    "ollamaEndpoint": "API Endpoint (OpenAI-compatible / Ollama)",
+    "ollamaHint": "Default local Ollama: http://127.0.0.1:11434/v1 (no API key needed).",
+    "ollamaModel": "Model name",
+    "ollamaApiKey": "API Key (optional)",
+    "fetchModels": "Check models",
+    "modelsLoaded": "Available models loaded",
+    "noModelsFound": "No compatible models found.",
     "anthropicApiKey": "Anthropic API Key (OS Keychain)",
     "anthropicModel": "Claude Model",
     "ttsProvider": "TTS Provider",
@@ -132,11 +184,21 @@
   },
   "ai": {
     "topicTitle": "Generate Script from Topic (AI)",
-    "topicLabel": "Enter a historical or What-if topic",
+    "topicLabel": "Enter a historical or What-if topic (max 60s)",
     "topicPlaceholder": "e.g. What if the Mongols never withdrew from Europe in 1241",
+    "preferredTemplate": "Video style (Template)",
+    "templates": {
+      "auto": "Auto mix (Varied)",
+      "terra": "Terra & Time (2.5D Relief Map)",
+      "diorama": "Nguyễn Văn Kê (2.5D Diorama)",
+      "map": "Classic Parchment Map + Stickman"
+    },
     "generateBtn": "Generate script",
     "generating": "Generating...",
-    "missingKeyGuide": "Anthropic API Key is missing. Open Settings to configure your key first."
+    "missingKeyGuide": "AI provider is not configured. Open Settings first.",
+    "missingGeminiKey": "Gemini API Key is missing (free tier at aistudio.google.com). Configure it in Settings or switch to local Ollama.",
+    "missingAnthropicKey": "Anthropic API Key is missing. Open Settings to configure it or switch to Gemini / Ollama.",
+    "missingOllamaConfig": "Ollama Endpoint URL or model name is missing in Settings."
   },
   "assistant": {
     "tab": "Assistant",

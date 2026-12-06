@@ -1,6 +1,15 @@
 import { z } from 'zod';
 
-export const EaseTypeSchema = z.enum(['linear', 'in', 'out', 'inOut', 'outBack']);
+export const EaseTypeSchema = z.enum([
+  'linear',
+  'in',
+  'out',
+  'inOut',
+  'outBack',
+  'inOutCubic',
+  'outCubic',
+  'inOutSine',
+]);
 export type EaseType = z.infer<typeof EaseTypeSchema>;
 
 export function clamp01(value: number): number {
@@ -9,6 +18,16 @@ export function clamp01(value: number): number {
 
 export function lerp(a: number, b: number, k: number): number {
   return a + (b - a) * k;
+}
+
+/**
+ * Logarithmic/exponential scale interpolation for constant optical zoom velocity.
+ */
+export function lerpZoom(a: number, b: number, k: number): number {
+  if (a <= 0 || b <= 0) {
+    return lerp(a, b, k);
+  }
+  return a * Math.pow(b / a, k);
 }
 
 /**
@@ -26,6 +45,12 @@ export function applyEase(t: number, ease: EaseType = 'linear'): number {
       return 1 - (1 - x) * (1 - x);
     case 'inOut':
       return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+    case 'inOutCubic':
+      return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+    case 'outCubic':
+      return 1 - Math.pow(1 - x, 3);
+    case 'inOutSine':
+      return -(Math.cos(Math.PI * x) - 1) / 2;
     case 'outBack': {
       const c1 = 1.70158;
       const c3 = c1 + 1;
